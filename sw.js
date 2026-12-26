@@ -1,6 +1,6 @@
 // Keeps the page, fonts and Tamil text on the device so it opens offline.
-const SHELL='bible-shell-9e48a1ca',TEXT='bible-tamil-1';
-const FILES=['./','manifest.webmanifest','icon-192.png','config.js?v=36128d78','supabase.js?v=36128d78','cloud.js?v=36128d78','fonts/alegreya.woff2','fonts/sans-400.woff2','fonts/sans-700.woff2','fonts/tamil.woff2'];
+const SHELL='bible-shell-80e7006d',TEXT='bible-tamil-1';
+const FILES=['./','manifest.webmanifest','icon-192.png','config.js?v=326cd159','supabase.js?v=326cd159','cloud.js?v=326cd159','fonts/alegreya.woff2','fonts/sans-400.woff2','fonts/sans-700.woff2','fonts/tamil.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bible-')&&n!==SHELL&&n!==TEXT).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

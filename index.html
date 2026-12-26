@@ -49,6 +49,7 @@ h1,h2,h3,#read{font-family:Alegreya,Georgia,serif;margin:0;line-height:1.08}
 .top h1{font-size:22px;color:var(--blue)}
 .link{background:none;border:0;padding:6px 0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:16px}
 #when{margin:clamp(12px,2.6vh,26px) 0 8px;font-size:19px;color:var(--dim)}#when b{color:var(--ink)}
+#trial{display:none;margin:14px 0 0;padding:9px 14px;background:#f8e9bd;border-radius:6px;font-size:16px}.trial #trial{display:block}.trial #save,.trial #backup,.trial #restore{display:none}
 #live{flex:1;display:flex;flex-direction:column;min-height:0}#soon{display:none}[hidden]{display:none!important}
 #read p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:0;padding:9px 0;border-bottom:1px solid var(--line)}#read p:first-child{border-top:1px solid var(--line)}
 #read strong{font-size:clamp(29px,3.1vw,42px);line-height:1.1}#read span{display:flex;gap:8px}
@@ -169,6 +170,7 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
 <div id="app"><div id="spread">
  <main class="page" id="L"><div id="head"><div class="top"><h1>Bible in 2027</h1><button id="me-open" hidden>Sign in</button></div>
    <div id="week"></div></div>
+  <p id="trial"><b>Trial access.</b> Try everything. Your practice ticks are cleared on 1 January, when Day 1 begins.</p>
   <div id="live"><p id="when" aria-live="polite"></p><div id="read"></div>
    <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><p id="msg"></p></div>
    <div class="nav"><button id="now" hidden>Back to today</button><button id="todo" hidden></button></div>
@@ -230,6 +232,7 @@ const link=r=>`<a href="https://www.biblegateway.com/passage/?search=${encodeURI
 const todayIx=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5)};
 const clamp=(i,a=0,b=N-1)=>Math.max(a,Math.min(b,i));
 const START=+new Date(2027,0,1),small=()=>innerWidth<=860;let wait=Date.now()<START,day0=todayIx();document.body.classList.toggle('wait',wait);
+let trial=false,real=null;const locked=()=>wait&&!trial,TK='bible2027-trial';
 let sel=clamp(todayIx()),mon=date(sel).getMonth(),ticks={},ready=false;
 
 /* ---------- Tamil reader ---------- */
@@ -249,7 +252,7 @@ async function tamilShow(jump){
     for(const[v,t]of B.c[c-1]){const p=document.createElement('p');if(v){const s=document.createElement('sup');s.textContent=v;p.append(s)}p.append(t);box.append(p)}}
   $('tb').value=tamil.b;$('tc').innerHTML=tamil.data[tamil.b].c.map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('tc').value=tamil.c;
   tamil.at=tamil.day?sel:-1;
-  if(tamil.day&&!wait){const f=document.createElement('button');f.className='fin';f.onclick=()=>mark(sel,!ticks[id(sel)],f);box.append(f);fin()}
+  if(tamil.day&&!locked()){const f=document.createElement('button');f.className='fin';f.onclick=()=>mark(sel,!ticks[id(sel)],f);box.append(f);fin()}
   box.scrollTop=to?to.offsetTop-box.offsetTop:0;if(jump&&to&&small())to.scrollIntoView();
 }
 
@@ -296,7 +299,7 @@ const paint=()=>{left();rest()};
 const K='bible2027-state';
 const say=(t,bad)=>{$('save').textContent=t;$('save').classList.toggle('bad',!!bad)};
 const clean=o=>{const t={};if(o&&typeof o==='object')for(const[k,v]of Object.entries(o))if(IDS.has(k)&&v)t[k]=typeof v==='string'?v:new Date().toISOString();return t};
-const state=()=>({v:1,ticks,lastDay:id(sel),tamilSize:tamil.size});
+const state=()=>({v:1,ticks:real||ticks,lastDay:id(sel),tamilSize:tamil.size});
 function save(){
   try{localStorage.setItem(K,JSON.stringify(state()));say('Saved on this device')}catch(e){say('This browser is blocking saved data, so your progress can’t be kept.',true)}
 }
@@ -307,8 +310,15 @@ function load(){
   ready=true;say('Your progress is saved on this device');paint();navigator.storage?.persist?.();
 }
 function mark(i,on,el){
-  if(!ready||wait)return;on?ticks[id(i)]=new Date().toISOString():delete ticks[id(i)];
-  paint();save();__bible.onTick?.(id(i),ticks[id(i)]);if(on){if(el)burst(el);__bible.onRead?.(i)}
+  if(!ready||locked())return;on?ticks[id(i)]=new Date().toISOString():delete ticks[id(i)];
+  paint();if(trial){try{localStorage.setItem(TK,JSON.stringify(ticks))}catch(e){}}else{save();__bible.onTick?.(id(i),ticks[id(i)])}if(on){if(el)burst(el);__bible.onRead?.(i)}
+}
+function setTrial(on){                         // early access for chosen accounts: practice ticks never mix with real ones
+  on=!!on&&wait;if(on===trial||!ready)return;
+  if(on){real=ticks;let t=null;try{t=JSON.parse(localStorage.getItem(TK))}catch(e){}ticks=clean(t)}
+  else{ticks=real;real=null;try{localStorage.removeItem(TK)}catch(e){}}
+  trial=on;document.body.classList.toggle('trial',on);document.body.classList.toggle('wait',locked());$('now').textContent=on?'Back to day 1':'Back to today';
+  list();paint();home();if(playing)build();
 }
 
 /* ---------- leaves with a real bend ---------- */
@@ -357,7 +367,7 @@ function build(){
   $('bl').firstChild.style.background=`url(${tex[1]}) 0/100% 100%`;$('br').firstChild.style.background=`url(${tex[0]}) 0/100% 100%`;
   $('leaves').innerHTML='';leaves=Array.from({length:LV},(_,i)=>leaf($('leaves'),W/2,i));
   $('year').classList.add('fly');cells.forEach(c=>c.classList.remove('in'));
-  const T=$(wait?'cd':'tick').getBoundingClientRect();        // no year grid on screen: everything flies into the seal or the countdown
+  const T=$(locked()?'cd':'tick').getBoundingClientRect();        // no year grid on screen: everything flies into the seal or the countdown
   rects=cells.map(c=>{const r=c.getBoundingClientRect();return r.width?[r.left+r.width/2,r.top+r.height/2,r.width,r.height]:[T.left+T.width*(.15+rnd()*.7),T.top+T.height*(.2+rnd()*.6),5,5]});
 }
 function frame(t){
@@ -425,7 +435,7 @@ function go(i){
 const TN=["ஆதியாகமம்", "யாத்திராகமம்", "லேவியராகமம்", "எண்ணாகமம்", "உபாகமம்", "யோசுவா", "நியாயாதிபதிகள்", "ரூத்", "1 சாமுவேல்", "2 சாமுவேல்", "1 இராஜாக்கள்", "2 இராஜாக்கள்", "1 நாளாகமம்", "2 நாளாகமம்", "எஸ்றா", "நெகேமியா", "எஸ்தர்", "யோபு", "சங்கீதங்கள்", "நீதிமொழிகள்", "பிரசங்கி", "உன்னதப்பாட்டு", "ஏசாயா", "எரேமியா", "புலம்பல்கள்", "எசேக்கியேல்", "தானியேல்", "ஓசியா", "யோவேல்", "ஆமோஸ்", "ஒபதியா", "யோனா", "மீகா", "நாகூம்", "ஆபகூக்", "செப்பனியா", "ஆகாய்", "சகரியா", "மல்கியா", "மத்தேயு", "மாற்கு", "லூக்கா", "யோவான்", "அப்போஸ்தலருடைய நடபடிகள்", "ரோமர்", "1 கொரிந்தியர்", "2 கொரிந்தியர்", "கலாத்தியர்", "எபேசியர்", "பிலிப்பியர்", "கொலோசெயர்", "1 தெசலோனிக்கேயர்", "2 தெசலோனிக்கேயர்", "1 தீமோத்தேயு", "2 தீமோத்தேயு", "தீத்து", "பிலேமோன்", "எபிரெயர்", "யாக்கோபு", "1 பேதுரு", "2 பேதுரு", "1 யோவான்", "2 யோவான்", "3 யோவான்", "யூதா", "வெளிப்படுத்தின விசேஷம்"];
 function sheet(ta){
   const nm=([b,x,y])=>ta?((b==='Psalms'?'சங்கீதம்':TN[names.indexOf(b)])+' '+(P.books[b]===1?'':x===y?x:x+'–'+y)).trim():ref([b,x,y]),s=$('sheet');s.className=ta?'ta':'';s.lang=ta?'ta':'en';
-  s.innerHTML=[0,3,6,9].map((q,n)=>`<section><header><h1>Bible in 2027</h1><span>Page ${n+1} of 4</span></header>${[q,q+1,q+2].map(m=>`<div class="m"><h2>${M[m]}</h2>${P.days.map(([r],i)=>date(i).getMonth()!==m?'':`<div class="${date(i).getDay()?'':'sun '}${r.length>2?'x':''}"><i>${ticks[id(i)]?'✓':''}</i><b>${fmt(i,{weekday:'short'})} ${date(i).getDate()}</b><span>${r.map(nm).join(', ')}</span></div>`).join('')}</div>`).join('')}<footer>1,189 chapters in 365 days. Tick each box when you finish the day’s reading.</footer></section>`).join('');
+  s.innerHTML=[0,3,6,9].map((q,n)=>`<section><header><h1>Bible in 2027</h1><span>Page ${n+1} of 4</span></header>${[q,q+1,q+2].map(m=>`<div class="m"><h2>${M[m]}</h2>${P.days.map(([r],i)=>date(i).getMonth()!==m?'':`<div class="${date(i).getDay()?'':'sun '}${r.length>2?'x':''}"><i>${(real||ticks)[id(i)]?'✓':''}</i><b>${fmt(i,{weekday:'short'})} ${date(i).getDate()}</b><span>${r.map(nm).join(', ')}</span></div>`).join('')}</div>`).join('')}<footer>1,189 chapters in 365 days. Tick each box when you finish the day’s reading.</footer></section>`).join('');
 }
 async function print1(ta){sheet(ta);try{await Promise.all(['400 12px "Alegreya Sans"','700 12px "Alegreya Sans"','700 12px Alegreya'].map(f=>document.fonts.load(f)).concat(ta?document.fonts.load('400 12px "Noto Serif Tamil"','தமிழ்'):[]))}catch(e){}window.print()}
 $('pen').onclick=()=>print1(false);$('pta').onclick=()=>print1(true);
@@ -437,8 +447,8 @@ function burst(el){
   const step=n=>{if(playing)return;const q=(n-t0)/1100;X.clearRect(0,0,innerWidth,innerHeight);if(q>=1)return;if(q>0)for(const[a,v,g,z]of B){X.globalAlpha=1-q;const e=1-(1-q)**3;X.fillStyle='#d79a1c';X.font=`700 ${z*1.6}px Alegreya,Georgia,serif`;X.fillText(g,cx+Math.cos(a)*v*e,cy+Math.sin(a)*v*e+q*q*130)}X.globalAlpha=1;requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
-const home=()=>tab(wait?'guidev':small()?'today':'yearv');
-function tab(v){if(small()&&!wait&&document.body.dataset.v!==v)scrollTo(0,0);document.body.dataset.v=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='tamilv')tamilShow()}
+const home=()=>tab(locked()?'guidev':small()?'today':'yearv');
+function tab(v){if(small()&&!locked()&&document.body.dataset.v!==v)scrollTo(0,0);document.body.dataset.v=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='tamilv')tamilShow()}
 $('read').onclick=e=>{const b=e.target.closest('button');if(b){tamil.day=true;tab('tamilv');tamilShow(+b.dataset.k)}};
 $('tday').onclick=()=>{tamil.day=true;tamilShow()};
 $('tb').onchange=e=>{tamil.day=false;tamil.b=+e.target.value;tamil.c=1;tamilShow()};
@@ -462,7 +472,7 @@ if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone&&smal
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('rd-homet').textContent='Opens like any other app, even offline.';$('rd-homeb').hidden=false;$('rd-homeb').onclick=async()=>{e.prompt();if((await e.userChoice).outcome==='accepted')$('rd-home').hidden=true}});
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(let i=0;i<66;i++)await fetch(`tamil/${i}.json`)}).catch(()=>{});
-window.__bible={pc:false,get wait(){return wait},loaded,ticks:()=>({...ticks}),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){ticks=clean(t);paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
+window.__bible={pc:false,get wait(){return wait},loaded,trial:setTrial,ticks:()=>({...(real||ticks)}),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){real?real=clean(t):ticks=clean(t);paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
 (document.fonts?.load?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('700 20px Alegreya','א')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>{textures();size();matchMedia('(prefers-reduced-motion:reduce)').matches?(home(),end()):play()});
 
 /* ---------- the countdown, midnight, and each new day ---------- */
@@ -470,8 +480,8 @@ function clock(){
   const ms=START-Date.now();
   if(wait&&ms>0){const s=Math.ceil(ms/1e3);[['d',Math.floor(s/86400)],['h',Math.floor(s/3600)%24],['m',Math.floor(s/60)%60],['s',s%60]].forEach(([k,v])=>{const b=$('cd-'+k);if(b.textContent!==String(v)){b.textContent=v;b.nextSibling.textContent={d:'day',h:'hour',m:'minute',s:'second'}[k]+(v===1?'':'s')}});return}
   const t=todayIx();
-  if(wait){wait=false;day0=t;document.body.classList.remove('wait');sel=clamp(t);mon=date(sel).getMonth();list();paint();$('me-dlg').close();matchMedia('(prefers-reduced-motion:reduce)').matches?home():play()}
+  if(wait){setTrial(false);wait=false;day0=t;document.body.classList.remove('wait');sel=clamp(t);mon=date(sel).getMonth();list();paint();$('me-dlg').close();matchMedia('(prefers-reduced-motion:reduce)').matches?home():play()}
   else if(t!==day0){const was=sel===clamp(day0);day0=t;was?go(t):paint()}
 }
 clock();setInterval(clock,1e3);
-}</script><script src="config.js?v=36128d78"></script><script src="supabase.js?v=36128d78"></script><script src="cloud.js?v=36128d78"></script></body></html>
+}</script><script src="config.js?v=326cd159"></script><script src="supabase.js?v=326cd159"></script><script src="cloud.js?v=326cd159"></script></body></html>

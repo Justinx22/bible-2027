@@ -24,10 +24,10 @@
   $('me-close').onclick = () => { put('bible2027-later', 1); dlg.close(); };
   dlg.oncancel = () => put('bible2027-later', 1);
   const used0 = !!get('bible2027-used');
-  let join = false, busy = false;
+  let join = false, busy = false, ready = false;
   const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Create an account'; $('me-h').textContent = j ? 'Create your account' : 'Sign in'; $('me-name').required = j; $('me-mail').value ||= get('bible2027-mail') || ''; $('me-codet').textContent = j ? 'Pick a 4-digit code only you will use' : 'Your 4-digit code'; note(''); };
   $('me-swap').onclick = () => mode(!join);
-  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-as').textContent = me.email || ''; $('me-pin').textContent = me.code || ''; $('me-remind').checked = me.remind; } $('rd-me').hidden = false; $('rd-met').textContent = me ? `Signed in as ${me.name}` : used0 ? 'Sign in to your account' : 'Create your account'; $('rd-meb').textContent = me ? 'View' : 'Start'; bell(); };
+  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-as').textContent = me.email || ''; $('me-pin').textContent = me.code || ''; $('me-remind').checked = me.remind; } $('rd-me').hidden = false; $('rd-met').textContent = me ? `Signed in as ${me.name}` : used0 ? 'Sign in to your account' : 'Create your account'; $('rd-meb').textContent = me ? 'View' : 'Start'; if (ready) B.trial(me?.trial); bell(); };
 
   $('me-form').onsubmit = async e => {
     e.preventDefault(); if (busy) return; busy = true; $('me-go').disabled = true; note(join ? 'Creating your account…' : 'Signing in…');
@@ -115,7 +115,7 @@
 
   /* ----- start ----- */
   async function start() {
-    await B.loaded;
+    await B.loaded; ready = true;
     const { data: { session } } = await sb.auth.getSession(), used = get('bible2027-used'), owner = get('bible2027-owner');
     if (session && used && Date.now() - used > LIMIT) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
     if (!session) { if (owner && navigator.onLine && get('bible2027-me')) return leave('Please sign in again. Your ticks are safe in your account.'); me = owner ? get('bible2027-me') : null; return view(); }
@@ -123,7 +123,7 @@
     const { data: ok, error } = await sb.rpc('touch', { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
     if (error) return view();                                             // offline: carry on with what is on the phone
     if (ok === false) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
-    const { data: p } = await sb.from('profiles').select('id,name,remind,email,code').single(); if (p) { me = p; put('bible2027-me', p); }
+    const { data: p } = await sb.from('profiles').select('id,name,remind,email,code,trial').single(); if (p) { me = p; put('bible2027-me', p); }
     view(); await pull(session.user.id);
     if (!B.pc && can && Notification.permission === 'granted') subscribe().then(bell).catch(() => {});
   }
