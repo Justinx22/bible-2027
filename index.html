@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Bible in 2027</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='24' height='28' rx='3' fill='%231c318c'/%3E%3Cpath d='M14 7h4v5h5v4h-5v10h-4V16H9v-4h5z' fill='%23e9b93c'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Read the whole Bible in 2027, in mixed order, in English and Tamil."><meta name="theme-color" content="#0f1a50"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Bible 2027">
+<style>
+@font-face{font-family:Alegreya;font-weight:700;src:url(fonts/alegreya.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:400;src:url(fonts/sans-400.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fonts/sans-700.woff2)}
+@font-face{font-family:"Noto Serif Tamil";font-weight:400 700;src:url(fonts/tamil.woff2)}
+:root{color-scheme:light;--paper:#fbfaf4;--ink:#1a1d33;--dim:#5a5f78;--line:#dcdacb;--blue:#1c318c;--red:#a81f2b;--gold:#e9b93c;--W:min(1280px,calc(100vw - 56px));--H:min(800px,calc(100vh - 48px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#070b20 radial-gradient(90vw 80vh at 50% 45%,#24358f,#101a4c 45%,#070b20 100%) fixed;color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,#read{font-family:Alegreya,Georgia,serif;margin:0;line-height:1.08}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+/* 3D book */
+#scene{position:fixed;inset:0;perspective:2200px;display:grid;place-items:center;z-index:2;cursor:pointer}
+#cam,#cam *{transform-style:preserve-3d}
+#cam{position:relative;width:var(--W);height:var(--H);will-change:transform}
+#cam .half{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:0 50%}
+#cam .board{inset:-10px;position:absolute;left:0;border-radius:0 12px 12px 0;background:radial-gradient(120% 90% at 30% 20%,#2a3f9f,#152361 60%,#0c1540);backface-visibility:hidden}
+#cam .front{display:grid;place-items:center;overflow:hidden;box-shadow:inset 10px 0 18px #0007,inset 0 0 0 2px #0003}
+#cam .front svg{position:absolute;inset:0;width:100%;height:100%}
+#cam .in{transform:rotateY(180deg);background:#0f1a50;border-radius:12px 0 0 12px}
+#cam .in::after{content:"";position:absolute;inset:10px;background:var(--paper)}
+#sheen{position:absolute;inset:0;background:linear-gradient(105deg,#fff0 42%,#fff5 50%,#fff0 58%);background-size:300% 100%}
+#spine{position:absolute;left:50%;top:-10px;bottom:-10px;background:linear-gradient(90deg,#0c1540,#2a3f9f 45%,#0f1a50);transform-origin:0 50%}
+.blk{position:absolute;top:0;height:100%;width:50%;transform-origin:50% 50% 0}
+.blk i{position:absolute;display:block;background:repeating-linear-gradient(var(--a),#f7d982 0 1px,#b98a24 1px 3px)}
+.blk .f{inset:0;background:var(--paper)}
+#leaves{position:absolute;inset:0}
+.leaf{position:absolute;left:50%;top:0;height:100%;width:0}
+.st{position:absolute;top:0;height:100%;transform-origin:0 50%;background:#2b2444}
+.st>b{position:absolute;inset:0;background-color:#fbfaf4;backface-visibility:hidden;transform:translateZ(.4px)}
+.st>b+b{transform:rotateY(180deg) translateZ(.4px)}
+#glow{position:absolute;left:50%;top:50%;width:150vh;height:150vh;margin:-75vh;border-radius:50%;background:radial-gradient(#fff,#ffe9a8 12%,#f5bd3f88 28%,#f5bd3f00 65%);opacity:0;pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:4vh;z-index:6;text-align:center;color:#fff;transition:opacity .3s}
+#hint button{background:#0b1230cc;border:1px solid #8ea2f0;border-radius:6px;padding:9px 18px;min-height:44px}
+/* open book */
+#app{position:fixed;inset:0;display:grid;place-items:center;z-index:3;opacity:0;visibility:hidden}
+#app.on{opacity:1;visibility:visible}
+#spread{position:relative;width:var(--W);height:var(--H);display:grid;grid-template-columns:1fr 1fr;filter:drop-shadow(0 22px 30px #0008)}
+#spread::before{content:"";position:absolute;inset:-10px;background:#152361;border-radius:12px}
+.page{position:relative;background:var(--paper);padding:clamp(20px,3.4vh,38px) clamp(20px,3vw,46px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 1px #c89c33}
+#L{background:linear-gradient(90deg,#fbfaf4 82%,#d9d6c6)}#R{background:linear-gradient(270deg,#fbfaf4 82%,#d9d6c6)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--dim)}
+.top h1{font-size:22px;color:var(--blue)}
+.link{background:none;border:0;padding:6px 0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:16px}
+#when{margin:clamp(14px,4vh,44px) 0 10px;font-size:19px}
+#read p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 12px}
+#read button{font:700 17px "Noto Serif Tamil","Nirmala UI",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:6px;min-height:44px;padding:6px 16px}#read button:hover{background:#2a45b8}
+#read a{color:var(--ink);font-size:clamp(32px,4.1vw,54px);text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--gold);text-underline-offset:7px}
+#read a:hover{color:var(--blue)}
+#mid{flex:1;display:flex;align-items:center;gap:22px;min-height:132px}
+#tick{flex:none;width:124px;height:124px;border:0;border-radius:47% 53% 50% 50%/52% 48% 54% 46%;background:radial-gradient(circle at 36% 30%,#d9444f,#a81f2b 52%,#75121c);color:#fff;font-weight:700;line-height:1.15;box-shadow:0 5px 10px #0005,inset 0 0 0 9px #0000001c,inset 0 2px 3px #fff5}
+#tick:hover{filter:brightness(1.1)}#tick:active{transform:scale(.95)}
+#tick[aria-pressed=true]{background:radial-gradient(circle at 36% 30%,#ffe08a,#e2ab2d 52%,#a87614);color:#2b1d00}
+#tick:disabled{opacity:.55}
+#mid p{margin:0;color:var(--dim)}#mid strong{display:block;color:var(--ink);font-size:20px}
+.nav{display:flex;flex-wrap:wrap;gap:8px}
+.nav button{border:1px solid #b9b8ae;background:none;border-radius:6px;min-height:44px;padding:6px 14px}.nav button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+.bar{height:9px;background:#e4e1d0;border-radius:5px;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s}
+#stat{margin:7px 0 0}#save{margin:2px 0 0;font-size:15px;color:var(--dim);min-height:1.45em}#save.bad{color:var(--red);font-weight:700}
+.tabs{display:flex;gap:6px;margin-top:calc(-1*clamp(20px,3.4vh,38px));margin-bottom:18px}
+.tabs button{border:0;background:#8d1a25;color:#fff;padding:20px 15px 12px;min-height:58px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
+.tabs button[aria-pressed=true]{background:var(--blue);padding-bottom:20px}
+.view{flex:1;display:none;flex-direction:column;min-height:0}.view.on{display:flex}
+h2{font-size:28px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 14px;padding:0;list-style:none;font-size:15px}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#year{flex:1;max-height:470px;display:grid;grid-template-columns:36px repeat(31,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));gap:3px;font-size:14px}
+#year span{grid-area:var(--m)/1;align-self:center;color:var(--dim)}
+#year button{grid-area:var(--m)/calc(var(--d) + 1);padding:0;border:0;border-radius:3px;position:relative}
+#year.fly button{opacity:0}#year.fly button.in{opacity:1}
+#year button.done::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #171c33}
+#year button[aria-current]{outline:3px solid var(--ink);outline-offset:1px;z-index:1}
+.s0{background:#2747bd}.s1{background:#d9482f}.s2{background:#eeb525}.s3{background:#8346a8}.s4{background:#1f8d62}.s5{background:#4aabda}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}
+.months button{border:1px solid #b9b8ae;background:none;border-radius:6px;min-height:40px;padding:4px}.months button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#tools select,#tools button{font:16px "Alegreya Sans","Noto Serif Tamil","Nirmala UI",sans-serif;color:inherit;background:none;border:1px solid #b9b8ae;border-radius:6px;min-height:44px;padding:4px 10px}#tools select{flex:1 1 110px}
+#ttext{flex:1;overflow-y:auto;padding-right:12px;scrollbar-width:thin;font-family:"Noto Serif Tamil","Nirmala UI",Latha,serif;font-size:var(--ts,18px);line-height:1.85;overflow-wrap:anywhere}#ttext h3{font-size:1.35em;line-height:1.4;margin:0 0 8px;color:var(--blue)}#ttext p{margin:0 0 .45em}#ttext p+h3{margin-top:1.4em}#ttext sup{font:700 .68em "Alegreya Sans",sans-serif;color:var(--red);margin-right:.4em}
+#credit{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--dim)}
+#list,#books{flex:1;overflow-y:auto;margin:0;padding:0 10px 0 0;list-style:none;scrollbar-width:thin}
+#list li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+#list label{display:flex;align-items:center;gap:10px;min-height:44px;width:98px;flex:none;color:var(--dim);cursor:pointer}
+#list input{width:20px;height:20px;accent-color:#1c318c;margin:0}#list .r{flex:1}#list small{color:var(--dim);font-size:14px;white-space:nowrap}#list li.now{background:#f3e9c4}
+.view a{color:var(--blue)}
+#books{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 26px;align-content:start}
+#books div{border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:1fr auto;gap:0 8px}#books small{color:var(--dim);font-size:14px}
+#books .p{grid-column:1/-1;height:5px;background:var(--line);margin-top:4px;border-radius:3px;overflow:hidden}#books .p i{display:block;height:100%}
+.note{color:var(--dim);margin:4px 0 10px;font-size:16px}
+#flip{position:absolute;inset:0;perspective:2200px;pointer-events:none;z-index:4}#flip *{transform-style:preserve-3d}
+@media(max-width:860px){body{overflow:auto}#app{position:relative;inset:auto;display:block;padding:18px}#spread{display:block;width:auto;height:auto}.page{overflow:visible}#R{padding-top:24px}#L,#R{background:var(--paper)}#mid{padding-block:18px}#flip{display:none}.tabs{margin-top:-24px}
+:root{--W:92vw;--H:64vw}#year{max-height:none;grid-template-columns:18px repeat(12,minmax(0,1fr));grid-template-rows:none}#year span{grid-area:1/calc(var(--m) + 1);text-align:center;font-size:13px}#year span b{display:none}#year button{grid-area:calc(var(--d) + 1)/calc(var(--m) + 1);height:22px}#ttext{overflow:visible}#list,#books{overflow:visible;padding:0}body.intro{overflow:hidden}.months{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:680px) and (min-width:861px){#tick{width:96px;height:96px;font-size:15px}#mid{min-height:100px}#read a{font-size:32px}#read p{margin-bottom:6px}}
+</style></head><body class="intro">
+<div id="scene" aria-hidden="true"><div id="cam">
+ <div id="spine"></div>
+ <div class="half" id="back"><div class="board" style="transform:translateZ(-1px)"></div></div>
+ <div class="blk" id="bl" style="left:0"></div><div class="blk" id="br" style="left:50%"></div>
+ <div id="leaves"></div>
+ <div class="half" id="cover"><div class="board front" style="transform:translateZ(1px)">
+  <svg viewBox="0 0 400 520" preserveAspectRatio="none" fill="none" stroke="#e9b93c"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b8"/><stop offset=".5" stop-color="#e0a92e"/><stop offset="1" stop-color="#9a6a12"/></linearGradient></defs>
+   <g stroke="url(#g)"><rect x="24" y="20" width="352" height="480" rx="6" stroke-width="4"/><rect x="34" y="30" width="332" height="460" rx="4" stroke-width="1.2"/>
+   <g id="rays" stroke-width="1.6"></g></g>
+   <path d="M190 118h20v52h44v20h-44v112h-20V190h-44v-20h44z" fill="url(#g)" stroke="#7a540d" stroke-width="1"/>
+   <g fill="url(#g)" stroke="none" font-family="Alegreya,Georgia,serif" font-weight="700" text-anchor="middle"><text x="200" y="392" font-size="50">Holy Bible</text><text x="200" y="438" font-size="28">2027</text></g></svg>
+  <div id="sheen"></div></div><div class="board in"></div></div>
+ <div id="glow"></div>
+</div></div>
+<div id="app"><div id="spread">
+ <main class="page" id="L"><div class="top"><h1>Bible in 2027</h1><button class="link" id="again">Replay opening</button></div>
+  <p id="when" aria-live="polite"></p><div id="read"></div>
+  <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><p id="msg"></p></div>
+  <div class="nav"><button id="prev">Previous day</button><button id="next">Next day</button><button id="todo">First unread day</button></div>
+  <div class="bar"><i id="fill"></i></div><p id="stat"></p><p id="save" role="status">Loading your progress…</p></main>
+ <section class="page" id="R"><div class="tabs" id="tabs"><button data-v="yearv">Year</button><button data-v="monthv">Months</button><button data-v="bookv">Books</button><button data-v="tamilv" lang="ta">தமிழ்</button></div>
+  <div class="view on" id="yearv"><h2>The year at a glance</h2><ul class="key" id="key"></ul><div id="year"></div></div>
+  <div class="view" id="monthv"><h2>Month by month</h2><div class="months" id="months"></div><ul id="list"></ul></div>
+  <div class="view" id="bookv"><h2>All 66 books</h2><p class="note">Books run in mixed order, each from its first chapter to its last. Psalms and Proverbs are shuffled through the year.</p><div id="books"></div>
+   <div class="nav" style="padding-top:12px"><button id="backup">Back up progress</button><button id="restore">Restore</button><input type="file" id="file" accept=".json" hidden aria-label="Backup file"></div></div>
+  <div class="view" id="tamilv"><h2 id="thead" lang="ta">தமிழ் வேதாகமம்</h2><div id="tools"><button id="tday">Day’s reading</button><select id="tb" aria-label="Book"></select><select id="tc" aria-label="Chapter"></select><button id="tm" aria-label="Smaller text">A−</button><button id="tp" aria-label="Larger text">A+</button></div>
+   <div id="ttext" lang="ta" tabindex="0"></div><p id="credit">Tamil Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and section headings are left out.</p></div>
+ </section><div id="flip"></div></div></div>
+<canvas id="fx"></canvas>
+<div id="hint"><button id="skip">Skip</button></div>
+<script>{
+const P={"books":{"Genesis":50,"Exodus":40,"Leviticus":27,"Numbers":36,"Deuteronomy":34,"Joshua":24,"Judges":21,"Ruth":4,"1 Samuel":31,"2 Samuel":24,"1 Kings":22,"2 Kings":25,"1 Chronicles":29,"2 Chronicles":36,"Ezra":10,"Nehemiah":13,"Esther":10,"Job":42,"Psalms":150,"Proverbs":31,"Ecclesiastes":12,"Song of Solomon":8,"Isaiah":66,"Jeremiah":52,"Lamentations":5,"Ezekiel":48,"Daniel":12,"Hosea":14,"Joel":3,"Amos":9,"Obadiah":1,"Jonah":4,"Micah":7,"Nahum":3,"Habakkuk":3,"Zephaniah":3,"Haggai":2,"Zechariah":14,"Malachi":4,"Matthew":28,"Mark":16,"Luke":24,"John":21,"Acts":28,"Romans":16,"1 Corinthians":16,"2 Corinthians":13,"Galatians":6,"Ephesians":6,"Philippians":4,"Colossians":4,"1 Thessalonians":5,"2 Thessalonians":3,"1 Timothy":6,"2 Timothy":4,"Titus":3,"Philemon":1,"Hebrews":13,"James":5,"1 Peter":5,"2 Peter":3,"1 John":5,"2 John":1,"3 John":1,"Jude":1,"Revelation":22},"days":[[[["Mark",1,2],["Psalms",106,106]],12],[[["Mark",3,5]],13],[[["Mark",6,7],["Psalms",40,40]],13],[[["Mark",8,9]],10],[[["Mark",10,11],["Psalms",98,98]],11],[[["Mark",12,13]],9],[[["Mark",14,14],["Psalms",26,26]],9],[[["Mark",15,16],["Genesis",1,1]],11],[[["Genesis",2,4],["Psalms",57,57]],11],[[["Genesis",5,8]],11],[[["Genesis",9,11],["Proverbs",11,11]],11],[[["Genesis",12,15]],10],[[["Genesis",16,18],["Psalms",127,127]],10],[[["Genesis",19,20]],8],[[["Genesis",21,23],["Psalms",145,145]],11],[[["Genesis",24,24]],9],[[["Genesis",25,26],["Psalms",120,120]],8],[[["Genesis",27,28]],9],[[["Genesis",29,30],["Psalms",3,3]],10],[[["Genesis",31,32]],11],[[["Genesis",33,35],["Psalms",142,142]],11],[[["Genesis",36,37]],9],[[["Genesis",38,39],["Proverbs",25,25]],10],[[["Genesis",40,41]],10],[[["Genesis",42,43],["Psalms",75,75]],11],[[["Genesis",44,45]],8],[[["Genesis",46,47],["Psalms",64,64]],10],[[["Genesis",48,50]],10],[[["James",1,4],["Psalms",86,86]],11],[[["James",5,5],["Jonah",1,4]],9],[[["Exodus",1,3],["Psalms",136,136]],11],[[["Exodus",4,6]],11],[[["Exodus",7,8],["Psalms",43,43]],9],[[["Exodus",9,11]],11],[[["Exodus",12,12],["Proverbs",14,14]],10],[[["Exodus",13,15]],12],[[["Exodus",16,18],["Psalms",117,117]],12],[[["Exodus",19,21]],11],[[["Exodus",22,23],["Psalms",115,115]],10],[[["Exodus",24,26]],12],[[["Exodus",27,28],["Psalms",143,143]],10],[[["Exodus",29,30]],12],[[["Exodus",31,32],["Psalms",118,118]],10],[[["Exodus",33,35]],13],[[["Exodus",36,37],["Psalms",92,92]],9],[[["Exodus",38,39]],9],[[["Exodus",40,40],["Philippians",1,2]],10],[[["Philippians",3,4],["Ruth",1,1],["Proverbs",24,24]],11],[[["Ruth",2,4]],10],[[["Romans",1,3],["Psalms",112,112]],10],[[["Romans",4,7]],11],[[["Romans",8,9],["Psalms",32,32]],9],[[["Romans",10,13]],10],[[["Romans",14,16],["Psalms",27,27]],11],[[["1 Samuel",1,3]],12],[[["1 Samuel",4,6],["Psalms",122,122]],10],[[["1 Samuel",7,9]],10],[[["1 Samuel",10,12],["Psalms",123,123]],11],[[["1 Samuel",13,14]],12],[[["1 Samuel",15,16],["Proverbs",15,15]],11],[[["1 Samuel",17,18]],13],[[["1 Samuel",19,20],["Psalms",91,91]],11],[[["1 Samuel",21,23]],11],[[["1 Samuel",24,25],["Psalms",82,82]],11],[[["1 Samuel",26,28]],10],[[["1 Samuel",29,31],["Psalms",62,62]],10],[[["Ecclesiastes",1,4]],10],[[["Ecclesiastes",5,8],["Psalms",135,135]],12],[[["Ecclesiastes",9,12],["Joshua",1,1]],11],[[["Joshua",2,3],["Psalms",37,37]],10],[[["Joshua",4,6]],11],[[["Joshua",7,8],["Proverbs",6,6]],14],[[["Joshua",9,10]],11],[[["Joshua",11,13],["Psalms",140,140]],11],[[["Joshua",14,17]],12],[[["Joshua",18,20],["Psalms",137,137]],11],[[["Joshua",21,22]],12],[[["Joshua",23,24],["Psalms",6,6]],9],[[["John",1,3]],11],[[["John",4,5],["Psalms",7,7]],12],[[["John",6,7]],13],[[["John",8,9],["Proverbs",17,17]],13],[[["John",10,11]],10],[[["John",12,13],["Psalms",77,77]],11],[[["John",14,16]],11],[[["John",17,18],["Psalms",114,114]],8],[[["John",19,21]],12],[[["2 Samuel",1,2],["Psalms",52,52]],9],[[["2 Samuel",3,5]],11],[[["2 Samuel",6,7],["Psalms",89,89]],12],[[["2 Samuel",8,11]],11],[[["2 Samuel",12,13],["Psalms",97,97]],12],[[["2 Samuel",14,15]],11],[[["2 Samuel",16,17],["Proverbs",21,21]],11],[[["2 Samuel",18,19]],13],[[["2 Samuel",20,21],["Psalms",38,38]],10],[[["2 Samuel",22,23]],9],[[["2 Samuel",24,24],["Ephesians",1,2],["Psalms",116,116]],11],[[["Ephesians",3,6]],10],[[["Amos",1,4],["Psalms",132,132]],10],[[["Amos",5,8]],10],[[["Amos",9,9],["Leviticus",1,3],["Psalms",126,126]],11],[[["Leviticus",4,5]],10],[[["Leviticus",6,7],["Psalms",67,67]],10],[[["Leviticus",8,10]],11],[[["Leviticus",11,12],["Proverbs",3,3]],10],[[["Leviticus",13,13]],9],[[["Leviticus",14,14],["Psalms",141,141]],10],[[["Leviticus",15,16]],10],[[["Leviticus",17,18],["Psalms",139,139]],8],[[["Leviticus",19,21]],12],[[["Leviticus",22,23],["Psalms",134,134]],11],[[["Leviticus",24,25]],10],[[["Leviticus",26,27],["Psalms",87,87]],12],[[["Hebrews",1,6]],12],[[["Hebrews",7,10],["Psalms",138,138]],13],[[["Hebrews",11,13]],11],[[["Daniel",1,2],["Proverbs",29,29]],13],[[["Daniel",3,4]],11],[[["Daniel",5,6],["Psalms",55,55]],12],[[["Daniel",7,9]],14],[[["Daniel",10,11],["Psalms",56,56]],12],[[["Daniel",12,12],["1 Kings",1,1]],10],[[["1 Kings",2,3],["Psalms",14,14]],13],[[["1 Kings",4,6]],11],[[["1 Kings",7,7],["Psalms",80,80]],9],[[["1 Kings",8,8]],11],[[["1 Kings",9,10],["Psalms",31,31]],11],[[["1 Kings",11,12]],11],[[["1 Kings",13,13],["Proverbs",16,16]],9],[[["1 Kings",14,15]],10],[[["1 Kings",16,17],["Psalms",53,53]],9],[[["1 Kings",18,19]],11],[[["1 Kings",20,20],["Psalms",105,105]],11],[[["1 Kings",21,22]],12],[[["Colossians",1,4],["Psalms",149,149]],11],[[["Hosea",1,6]],11],[[["Hosea",7,12]],11],[[["Hosea",13,14],["Acts",1,2],["Psalms",19,19]],13],[[["Acts",3,5]],13],[[["Acts",6,7],["Psalms",33,33]],11],[[["Acts",8,9]],10],[[["Acts",10,11],["Proverbs",1,1]],12],[[["Acts",12,14]],13],[[["Acts",15,16],["Psalms",24,24]],10],[[["Acts",17,19]],13],[[["Acts",20,21],["Psalms",81,81]],11],[[["Acts",22,24]],12],[[["Acts",25,26],["Psalms",22,22]],10],[[["Acts",27,28]],9],[[["Song of Solomon",1,6],["Psalms",110,110]],11],[[["Song of Solomon",7,8],["Numbers",1,1]],10],[[["Numbers",2,3],["Proverbs",2,2]],12],[[["Numbers",4,5]],12],[[["Numbers",6,7],["Psalms",1,1]],14],[[["Numbers",8,10]],12],[[["Numbers",11,13],["Psalms",85,85]],12],[[["Numbers",14,15]],11],[[["Numbers",16,17],["Psalms",70,70]],9],[[["Numbers",18,19]],9],[[["Numbers",20,21],["Psalms",2,2]],10],[[["Numbers",22,24]],13],[[["Numbers",25,26],["Psalms",58,58]],11],[[["Numbers",27,29]],12],[[["Numbers",30,31],["Proverbs",27,27]],11],[[["Numbers",32,33]],10],[[["Numbers",34,36],["Psalms",125,125]],11],[[["1 Peter",1,5]],12],[[["Isaiah",1,3],["Psalms",17,17]],11],[[["Isaiah",4,7]],11],[[["Isaiah",8,9],["Psalms",107,107]],9],[[["Isaiah",10,13]],11],[[["Isaiah",14,17],["Psalms",147,147]],11],[[["Isaiah",18,22]],11],[[["Isaiah",23,25],["Psalms",69,69]],11],[[["Isaiah",26,29]],13],[[["Isaiah",30,32],["Proverbs",5,5]],11],[[["Isaiah",33,36]],10],[[["Isaiah",37,39],["Psalms",93,93]],11],[[["Isaiah",40,42]],11],[[["Isaiah",43,44],["Psalms",84,84]],9],[[["Isaiah",45,48]],11],[[["Isaiah",49,51],["Psalms",39,39]],11],[[["Isaiah",52,56]],10],[[["Isaiah",57,59],["Psalms",15,15]],9],[[["Isaiah",60,63]],10],[[["Isaiah",64,66],["Psalms",5,5]],11],[[["1 Thessalonians",1,5]],9],[[["Esther",1,2],["Proverbs",8,8]],10],[[["Esther",3,7]],12],[[["Esther",8,10],["2 Thessalonians",1,1],["Psalms",150,150]],11],[[["2 Thessalonians",2,3],["2 Kings",1,2]],11],[[["2 Kings",3,4],["Psalms",30,30]],12],[[["2 Kings",5,6]],10],[[["2 Kings",7,8],["Psalms",63,63]],10],[[["2 Kings",9,10]],12],[[["2 Kings",11,13],["Psalms",9,9]],13],[[["2 Kings",14,15]],10],[[["2 Kings",16,17],["Psalms",96,96]],11],[[["2 Kings",18,19]],12],[[["2 Kings",20,21],["Proverbs",18,18]],9],[[["2 Kings",22,23]],11],[[["2 Kings",24,25],["Titus",1,1],["Psalms",65,65]],11],[[["Titus",2,3],["Micah",1,4]],11],[[["Micah",5,7],["Philemon",1,1],["Psalms",72,72]],11],[[["Deuteronomy",1,2]],11],[[["Deuteronomy",3,4],["Psalms",131,131]],12],[[["Deuteronomy",5,7]],12],[[["Deuteronomy",8,10],["Psalms",146,146]],12],[[["Deuteronomy",11,12]],10],[[["Deuteronomy",13,15],["Psalms",11,11]],11],[[["Deuteronomy",16,18]],10],[[["Deuteronomy",19,21],["Proverbs",4,4]],12],[[["Deuteronomy",22,24]],11],[[["Deuteronomy",25,27],["Psalms",10,10]],11],[[["Deuteronomy",28,28]],10],[[["Deuteronomy",29,30],["Psalms",76,76]],9],[[["Deuteronomy",31,32]],12],[[["Deuteronomy",33,34],["Psalms",35,35]],9],[[["Matthew",1,4]],10],[[["Matthew",5,6],["Psalms",23,23]],10],[[["Matthew",7,9]],11],[[["Matthew",10,11],["Proverbs",26,26]],10],[[["Matthew",12,13]],13],[[["Matthew",14,16],["Psalms",12,12]],12],[[["Matthew",17,19]],11],[[["Matthew",20,21],["Psalms",73,73]],12],[[["Matthew",22,23]],8],[[["Matthew",24,25]],10],[[["Matthew",26,26],["Psalms",50,50]],10],[[["Matthew",27,28],["Habakkuk",1,1]],11],[[["Habakkuk",2,3],["Judges",1,1],["Psalms",54,54]],11],[[["Judges",2,4]],12],[[["Judges",5,6],["Psalms",36,36]],11],[[["Judges",7,8]],10],[[["Judges",9,9],["Proverbs",23,23]],11],[[["Judges",10,12]],11],[[["Judges",13,15],["Psalms",13,13]],11],[[["Judges",16,18]],13],[[["Judges",19,19],["Psalms",68,68]],9],[[["Judges",20,21]],11],[[["1 Corinthians",1,4],["Psalms",34,34]],12],[[["1 Corinthians",5,8]],10],[[["1 Corinthians",9,11],["Psalms",61,61]],11],[[["1 Corinthians",12,14]],9],[[["1 Corinthians",15,16],["Ezra",1,1],["Psalms",42,42]],11],[[["Ezra",2,4]],12],[[["Ezra",5,6],["Proverbs",10,10]],9],[[["Ezra",7,9]],12],[[["Ezra",10,10],["2 Corinthians",1,2],["Psalms",8,8]],10],[[["2 Corinthians",3,7]],10],[[["2 Corinthians",8,11],["Psalms",100,100]],11],[[["2 Corinthians",12,13],["Nehemiah",1,2]],10],[[["Nehemiah",3,4],["Psalms",25,25]],10],[[["Nehemiah",5,7]],12],[[["Nehemiah",8,9],["Psalms",99,99]],11],[[["Nehemiah",10,12]],12],[[["Nehemiah",13,13],["Galatians",1,2],["Psalms",16,16]],11],[[["Galatians",3,6]],10],[[["Jeremiah",1,2],["Proverbs",22,22]],10],[[["Jeremiah",3,5]],13],[[["Jeremiah",6,8],["Psalms",124,124]],13],[[["Jeremiah",9,11]],11],[[["Jeremiah",12,14],["Psalms",79,79]],11],[[["Jeremiah",15,17]],11],[[["Jeremiah",18,21],["Psalms",128,128]],12],[[["Jeremiah",22,24]],12],[[["Jeremiah",25,26],["Psalms",101,101]],11],[[["Jeremiah",27,29]],12],[[["Jeremiah",30,31],["Psalms",95,95]],11],[[["Jeremiah",32,33]],12],[[["Jeremiah",34,35],["Proverbs",30,30]],11],[[["Jeremiah",36,37]],9],[[["Jeremiah",38,40],["Psalms",48,48]],12],[[["Jeremiah",41,43]],10],[[["Jeremiah",44,46],["Psalms",60,60]],12],[[["Jeremiah",47,49]],13],[[["Jeremiah",50,50],["Psalms",102,102]],10],[[["Jeremiah",51,51]],9],[[["Jeremiah",52,52],["1 John",1,2],["Psalms",111,111]],11],[[["1 John",3,5],["Lamentations",1,1]],11],[[["Lamentations",2,3],["Psalms",148,148]],10],[[["Lamentations",4,5],["1 Timothy",1,4]],11],[[["1 Timothy",5,6],["Job",1,1],["Proverbs",13,13]],10],[[["Job",2,6]],10],[[["Job",7,10],["Psalms",49,49]],10],[[["Job",11,15]],11],[[["Job",16,20],["Psalms",129,129]],10],[[["Job",21,26]],10],[[["Job",27,30],["Psalms",51,51]],10],[[["Job",31,35]],12],[[["Job",36,39],["Psalms",29,29]],11],[[["Job",40,42],["Zephaniah",1,2]],12],[[["Zephaniah",3,3],["2 Timothy",1,2],["Proverbs",20,20]],10],[[["2 Timothy",3,4],["1 Chronicles",1,2]],11],[[["1 Chronicles",3,5],["Psalms",121,121]],10],[[["1 Chronicles",6,7]],11],[[["1 Chronicles",8,10],["Psalms",45,45]],11],[[["1 Chronicles",11,14]],13],[[["1 Chronicles",15,17],["Psalms",108,108]],13],[[["1 Chronicles",18,21]],11],[[["1 Chronicles",22,24],["Psalms",44,44]],12],[[["1 Chronicles",25,27]],10],[[["1 Chronicles",28,29],["Psalms",113,113]],10],[[["2 John",1,1],["Haggai",1,2],["3 John",1,1],["Joel",1,1]],11],[[["Joel",2,3],["Proverbs",31,31]],10],[[["Ezekiel",1,4]],12],[[["Ezekiel",5,7],["Psalms",94,94]],11],[[["Ezekiel",8,11]],12],[[["Ezekiel",12,14],["Psalms",41,41]],13],[[["Ezekiel",15,16]],10],[[["Ezekiel",17,18],["Psalms",59,59]],10],[[["Ezekiel",19,20]],10],[[["Ezekiel",21,22],["Psalms",130,130]],10],[[["Ezekiel",23,25]],13],[[["Ezekiel",26,27],["Psalms",109,109]],11],[[["Ezekiel",28,30]],12],[[["Ezekiel",31,32],["Proverbs",19,19]],11],[[["Ezekiel",33,35]],12],[[["Ezekiel",36,37]],10],[[["Ezekiel",38,39],["Psalms",133,133]],9],[[["Ezekiel",40,41]],12],[[["Ezekiel",42,43],["Psalms",66,66]],9],[[["Ezekiel",44,45]],10],[[["Ezekiel",46,46],["Psalms",18,18]],9],[[["Ezekiel",47,48],["2 Peter",1,1]],12],[[["2 Peter",2,3],["Psalms",78,78]],11],[[["2 Chronicles",1,4]],11],[[["2 Chronicles",5,6],["Psalms",88,88]],11],[[["2 Chronicles",7,9]],11],[[["2 Chronicles",10,12],["Proverbs",28,28]],10],[[["2 Chronicles",13,16]],11],[[["2 Chronicles",17,19],["Psalms",20,20]],10],[[["2 Chronicles",20,22]],11],[[["2 Chronicles",23,24],["Psalms",74,74]],11],[[["2 Chronicles",25,27]],10],[[["2 Chronicles",28,29],["Psalms",71,71]],13],[[["2 Chronicles",30,31]],8],[[["2 Chronicles",32,33],["Psalms",46,46]],10],[[["2 Chronicles",34,35]],11],[[["2 Chronicles",36,36],["Jude",1,1],["Zechariah",1,1],["Psalms",90,90]],12],[[["Zechariah",2,7]],11],[[["Zechariah",8,10],["Proverbs",12,12]],11],[[["Zechariah",11,14]],10],[[["Revelation",1,3],["Psalms",144,144]],12],[[["Revelation",4,8]],11],[[["Revelation",9,12],["Psalms",103,103]],12],[[["Revelation",13,16]],10],[[["Revelation",17,19],["Psalms",47,47]],10],[[["Revelation",20,22],["Nahum",1,1]],11],[[["Nahum",2,3],["Malachi",1,1],["Psalms",104,104]],10],[[["Malachi",2,4],["Obadiah",1,1]],10],[[["Luke",1,1],["Psalms",83,83]],9],[[["Luke",2,3]],11],[[["Luke",4,5],["Proverbs",9,9]],11],[[["Luke",6,7]],12],[[["Luke",8,8],["Psalms",4,4]],8],[[["Luke",9,10]],12],[[["Luke",11,12],["Psalms",21,21]],15],[[["Luke",13,14]],8],[[["Luke",15,15],["Psalms",119,119]],16],[[["Luke",16,18]],12],[[["Luke",19,20],["Psalms",28,28]],11],[[["Luke",21,22]],11],[[["Luke",23,24],["Proverbs",7,7]],13]]},TEXT=[["Genesis 1", "1 In the beginning God created the heaven and the earth. 2 And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters. 3 And God said, Let there be light: and there was light. 4 And God saw the light, that it was good: and God divided the light from the darkness. 5 And God called the light Day, and the darkness he called Night. And the evening and the morning were the first day. 6 And God said, Let there be a firmament in the midst of the waters, and let it divide the waters from the waters. 7 And God made the firmament, and divided the waters which were under the firmament from the waters which were above the firmament: and it was so. 8 And God called the firmament Heaven. And the evening and the morning were the second day. 9 And God said, Let the waters under the heaven be gathered together unto one place, and let the dry land appear: and it was so. 10 And God called the dry land Earth; and the gathering together of the waters called he Seas: and God saw that it was good. 11 And God said, Let the earth bring forth grass, the herb yielding seed, and the fruit tree yielding fruit after his kind, whose seed is in itself, upon the earth: and it was so. 12 And the earth brought forth grass, and herb yielding seed after his kind, and the tree yielding fruit, whose seed was in itself, after his kind: and God saw that it was good. 13 And the evening and the morning were the third day. 14 And God said, Let there be lights in the firmament of the heaven to divide the day from the night; and let them be for signs, and for seasons, and for days, and years: 15 And let them be for lights in the firmament of the heaven to give light upon the earth: and it was so. 16 And God made two great lights; the greater light to rule the day, and the lesser light to rule the night: he made the stars also. 17 And God set them in the firmament of the heaven to give light upon the earth, 18 And to rule over the day and over the night, and to divide the light from the darkness: and God saw that it was good. 19 And the evening and the morning were the fourth day. 20 And God said, Let the waters bring forth abundantly the moving creature that hath life, and fowl that may fly above the earth in the open firmament of heaven. 21 And God created great whales, and every living creature that moveth, which the waters brought forth abundantly, after their kind, and every winged fowl after his kind: and God saw that it was good. 22 And God blessed them, saying, Be fruitful, and multiply, and fill the waters in the seas, and let fowl multiply in the earth. 23 And the evening and the morning were the fifth day. 24 And God said, Let the earth bring forth the living creature after his kind, cattle, and creeping thing, and beast of the earth after his kind: and it was so. 25 And God made the beast of the earth after his kind, and cattle after their kind, and every thing that creepeth upon the earth after his kind: and God saw that it was good. 26 And God said, Let us make man in our image, after our likeness: and let them have dominion over the fish of the sea, and over the fowl of the air, and over the cattle, and over all the earth, and over every creeping thing that creepeth upon the earth. 27 So God created man in his own image, in the image of God created he him; male and female created he them. 28 And God blessed them, and God said unto them, Be fruitful, and multiply, and replenish the earth, and subdue it: and have dominion over the fish of the sea, and over the fowl of the air, and over "], ["Psalm 23", "1 The LORD is my shepherd; I shall not want. 2 He maketh me to lie down in green pastures: he leadeth me beside the still waters. 3 He restoreth my soul: he leadeth me in the paths of righteousness for his name\u2019s sake. 4 Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me. 5 Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over. 6 Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever."], ["John 1", "1 In the beginning was the Word, and the Word was with God, and the Word was God. 2 The same was in the beginning with God. 3 All things were made by him; and without him was not any thing made that was made. 4 In him was life; and the life was the light of men. 5 And the light shineth in darkness; and the darkness comprehended it not. 6 There was a man sent from God, whose name was John. 7 The same came for a witness, to bear witness of the Light, that all men through him might believe. 8 He was not that Light, but was sent to bear witness of that Light. 9 That was the true Light, which lighteth every man that cometh into the world. 10 He was in the world, and the world was made by him, and the world knew him not. 11 He came unto his own, and his own received him not. 12 But as many as received him, to them gave he power to become the sons of God, even to them that believe on his name: 13 Which were born, not of blood, nor of the will of the flesh, nor of the will of man, but of God. 14 And the Word was made flesh, and dwelt among us, (and we beheld his glory, the glory as of the only begotten of the Father,) full of grace and truth. 15 John bare witness of him, and cried, saying, This was he of whom I spake, He that cometh after me is preferred before me: for he was before me. 16 And of his fulness have all we received, and grace for grace. 17 For the law was given by Moses, but grace and truth came by Jesus Christ. 18 No man hath seen God at any time; the only begotten Son, which is in the bosom of the Father, he hath declared him. 19 And this is the record of John, when the Jews sent priests and Levites from Jerusalem to ask him, Who art thou? 20 And he confessed, and denied not; but confessed, I am not the Christ. 21 And they asked him, What then? Art thou Elias? And he saith, I am not. Art thou that prophet? And he answered, No. 22 Then said they unto him, Who art thou? that we may give an answer to them that sent us. What sayest thou of thyself? 23 He said, I am the voice of one crying in the wilderness, Make straight the way of the Lord, as said the prophet Esaias. 24 And they which were sent were of the Pharisees. 25 And they asked him, and said unto him, Why baptizest thou then, if thou be not that Christ, nor Elias, neither that prophet? 26 John answered them, saying, I baptize with water: but there standeth one among you, whom ye know not; 27 He it is, who coming after me is preferred before me, whose shoe\u2019s latchet I am not worthy to unloose. 28 These things were done in Bethabara beyond Jordan, where John was baptizing. 29 The next day John seeth Jesus coming unto him, and saith, Behold the Lamb of God, which taketh away the sin of the world. 30 This is he of whom I said, After me cometh a man which is preferred before me: for he was before me. 31 And I knew him not: but that he should be made manifest to Israel, therefore am I come baptizing with water. 32 And John bare record, saying, I saw the Spirit descending from heaven like a dove, and it abode upon him. 33 And I knew him not: but he that sent me to baptize with water, the same said unto me, Upon whom thou shalt see the Spirit descending, and remaining on him, the same is he which baptizeth with the Holy Ghost. 34 And I saw, and bare record that this is the Son of God. 35 Again the next day after John stood, and two of his disciples; 36 And looking upon Jesus as he walked, he saith, Behold the Lamb of God! 37 And the two disciples heard him speak, and they followed Jesus. 38 Then Jesus turned, and saw them following, and saith unto them, What seek ye? They said un"], ["Isaiah 40", "1 Comfort ye, comfort ye my people, saith your God. 2 Speak ye comfortably to Jerusalem, and cry unto her, that her warfare is accomplished, that her iniquity is pardoned: for she hath received of the LORD\u2019s hand double for all her sins. 3 The voice of him that crieth in the wilderness, Prepare ye the way of the LORD , make straight in the desert a highway for our God. 4 Every valley shall be exalted, and every mountain and hill shall be made low: and the crooked shall be made straight, and the rough places plain: 5 And the glory of the LORD shall be revealed, and all flesh shall see it together: for the mouth of the LORD hath spoken it . 6 The voice said, Cry. And he said, What shall I cry? All flesh is grass, and all the goodliness thereof is as the flower of the field: 7 The grass withereth, the flower fadeth: because the spirit of the LORD bloweth upon it: surely the people is grass. 8 The grass withereth, the flower fadeth: but the word of our God shall stand for ever. 9 O Zion, that bringest good tidings, get thee up into the high mountain; O Jerusalem, that bringest good tidings, lift up thy voice with strength; lift it up, be not afraid; say unto the cities of Judah, Behold your God! 10 Behold, the Lord GOD will come with strong hand , and his arm shall rule for him: behold, his reward is with him, and his work before him. 11 He shall feed his flock like a shepherd: he shall gather the lambs with his arm, and carry them in his bosom, and shall gently lead those that are with young. 12 Who hath measured the waters in the hollow of his hand, and meted out heaven with the span, and comprehended the dust of the earth in a measure, and weighed the mountains in scales, and the hills in a balance? 13 Who hath directed the Spirit of the LORD , or being his counsellor hath taught him? 14 With whom took he counsel, and who instructed him, and taught him in the path of judgment, and taught him knowledge, and shewed to him the way of understanding? 15 Behold, the nations are as a drop of a bucket, and are counted as the small dust of the balance: behold, he taketh up the isles as a very little thing. 16 And Lebanon is not sufficient to burn, nor the beasts thereof sufficient for a burnt offering. 17 All nations before him are as nothing; and they are counted to him less than nothing, and vanity. 18 To whom then will ye liken God? or what likeness will ye compare unto him? 19 The workman melteth a graven image, and the goldsmith spreadeth it over with gold, and casteth silver chains. 20 He that is so impoverished that he hath no oblation chooseth a tree that will not rot; he seeketh unto him a cunning workman to prepare a graven image, that shall not be moved. 21 Have ye not known? have ye not heard? hath it not been told you from the beginning? have ye not understood from the foundations of the earth? 22 It is he that sitteth upon the circle of the earth, and the inhabitants thereof are as grasshoppers; that stretcheth out the heavens as a curtain, and spreadeth them out as a tent to dwell in: 23 That bringeth the princes to nothing; he maketh the judges of the earth as vanity. 24 Yea, they shall not be planted; yea, they shall not be sown: yea, their stock shall not take root in the earth: and he shall also blow upon them, and they shall wither, and the whirlwind shall take them away as stubble. 25 To whom then will ye liken me, or shall I be equal? saith the Holy One. 26 Lift up your eyes on high, and behold who hath created these things , that bringeth out their host by number: he calleth them all by names by the greatness of his might"]];
+const $=i=>document.getElementById(i),N=365,names=Object.keys(P.books);
+const S=['Law','History','Poetry and wisdom','Prophets','Gospels and Acts','Letters and Revelation'],COL=['#2747bd','#d9482f','#eeb525','#8346a8','#1f8d62','#4aabda'];
+const sec=b=>{const i=names.indexOf(b);return i<5?0:i<17?1:i<22?2:i<39?3:i<44?4:5};
+const M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const date=i=>new Date(2027,0,1+i),fmt=(i,o)=>date(i).toLocaleDateString('en-GB',o),sd=i=>fmt(i,{day:'numeric',month:'short'});
+const id=i=>{const d=date(i);return`2027-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const IDS=new Set(P.days.map((_,i)=>id(i)));
+const ref=([b,x,y])=>((b==='Psalms'?'Psalm':b)+' '+(P.books[b]===1?'':x===y?x:x+'–'+y)).trim();
+const link=r=>`<a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(r[0]+' '+(r[1]===r[2]?r[1]:r[1]+'-'+r[2]))}&amp;version=NIV" target="_blank" rel="noopener">${ref(r)}</a>`;
+const todayIx=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5)};
+const clamp=(i,a=0,b=N-1)=>Math.max(a,Math.min(b,i));
+let sel=clamp(todayIx()),mon=date(sel).getMonth(),ticks={},ready=false;
+
+/* ---------- Tamil reader ---------- */
+const tamil={data:null,busy:null,size:18,day:true,b:0,c:1,at:-1};
+const tamilSize=()=>$('ttext').style.setProperty('--ts',tamil.size+'px');
+const TN=["ஆதியாகமம்", "யாத்திராகமம்", "லேவியராகமம்", "எண்ணாகமம்", "உபாகமம்", "யோசுவா", "நியாயாதிபதிகள்", "ரூத்", "1 சாமுவேல்", "2 சாமுவேல்", "1 இராஜாக்கள்", "2 இராஜாக்கள்", "1 நாளாகமம்", "2 நாளாகமம்", "எஸ்றா", "நெகேமியா", "எஸ்தர்", "யோபு", "சங்கீதங்கள்", "நீதிமொழிகள்", "பிரசங்கி", "உன்னதப்பாட்டு", "ஏசாயா", "எரேமியா", "புலம்பல்கள்", "எசேக்கியேல்", "தானியேல்", "ஓசியா", "யோவேல்", "ஆமோஸ்", "ஒபதியா", "யோனா", "மீகா", "நாகூம்", "ஆபகூக்", "செப்பனியா", "ஆகாய்", "சகரியா", "மல்கியா", "மத்தேயு", "மாற்கு", "லூக்கா", "யோவான்", "அப்போஸ்தலருடைய நடபடிகள்", "ரோமர்", "1 கொரிந்தியர்", "2 கொரிந்தியர்", "கலாத்தியர்", "எபேசியர்", "பிலிப்பியர்", "கொலோசெயர்", "1 தெசலோனிக்கேயர்", "2 தெசலோனிக்கேயர்", "1 தீமோத்தேயு", "2 தீமோத்தேயு", "தீத்து", "பிலேமோன்", "எபிரெயர்", "யாக்கோபு", "1 பேதுரு", "2 பேதுரு", "1 யோவான்", "2 யோவான்", "3 யோவான்", "யூதா", "வெளிப்படுத்தின விசேஷம்"];let turn=0;
+async function tamilLoad(){tamil.data=TN.map(n=>({n}));$('tb').innerHTML=TN.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}
+const tamilNeed=bs=>Promise.all([...new Set(bs)].map(async b=>{const B=tamil.data[b];if(!B.c){const r=await fetch(`tamil/${b}.json`);if(!r.ok)throw 0;B.c=await r.json()}}));
+async function tamilShow(jump){
+  if(!$('tamilv').classList.contains('on'))return;const box=$('ttext'),me=++turn;
+  if(!tamil.data){box.textContent='Loading…';try{await tamilLoad()}catch(e){box.textContent='The Tamil text could not be loaded. Please try again.';return}}
+  const want=tamil.day?P.days[sel][0].flatMap(([b,x,y],k)=>Array.from({length:y-x+1},(_,j)=>[names.indexOf(b),x+j,j?-1:k])):[[tamil.b,tamil.c,0]];
+  if(tamil.day)[tamil.b,tamil.c]=want[0];
+  try{await tamilNeed(want.map(w=>w[0]))}catch(e){if(me===turn)box.textContent='This book is not on your phone yet. Connect to the internet and try again.';return}if(me!==turn)return;
+  box.replaceChildren();let to=null;
+  for(const[b,c,k]of want){const B=tamil.data[b],h=document.createElement('h3');h.textContent=B.c.length>1?`${B.n} ${c}`:B.n;box.append(h);if(k===jump)to=h;
+    for(const[v,t]of B.c[c-1]){const p=document.createElement('p');if(v){const s=document.createElement('sup');s.textContent=v;p.append(s)}p.append(t);box.append(p)}}
+  $('tb').value=tamil.b;$('tc').innerHTML=tamil.data[tamil.b].c.map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('tc').value=tamil.c;
+  box.scrollTop=to?to.offsetTop-box.offsetTop:0;if(jump!==undefined&&innerWidth<=860)(jump&&to||$('tamilv')).scrollIntoView();
+}
+
+/* ---------- plan ---------- */
+$('key').innerHTML=S.map((s,i)=>`<li><i class="s${i}"></i>${s}</li>`).join('');
+$('year').innerHTML=M.map((m,i)=>`<span style="--m:${i+1}">${m[0]}<b style="font-weight:400">${m.slice(1,3)}</b></span>`).join('')+P.days.map(([r],i)=>{const d=date(i),t=`${fmt(i,{day:'numeric',month:'long'})}: ${r.map(ref).join(', ')}`;return`<button class="s${sec(r[0][0])}" data-i="${i}" tabindex="-1" style="--m:${d.getMonth()+1};--d:${d.getDate()}" title="${t}" aria-label="${t}"></button>`}).join('');
+const cells=[...$('year').querySelectorAll('button')];
+$('months').innerHTML=M.map((m,i)=>`<button data-m="${i}" aria-label="${m}">${m.slice(0,3)}</button>`).join('');
+const span={};P.days.forEach(([r],i)=>r.forEach(([b])=>{(span[b]??=[i,i])[1]=i}));
+$('books').innerHTML=names.map((b,k)=>`<div><b>${b}</b><small id="c${k}"></small><small>${span[b][0]===span[b][1]?sd(span[b][0]):sd(span[b][0])+' to '+sd(span[b][1])}</small><span class="p"><i id="p${k}" class="s${sec(b)}"></i></span></div>`).join('');
+function list(){
+  $('list').innerHTML=P.days.map(([r,m],i)=>date(i).getMonth()!==mon?'':`<li data-i="${i}"><label for="d${i}"><input type="checkbox" id="d${i}" aria-label="Read on ${sd(i)}">${fmt(i,{weekday:'short',day:'numeric'})}</label><span class="r">${r.map(link).join(', ')}</span><small>${m} min</small></li>`).join('');
+  [...$('months').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===mon));
+}
+function left(){
+  const[r,m]=P.days[sel],on=!!ticks[id(sel)];
+  $('when').textContent=`${sel===todayIx()?'Today, ':''}${fmt(sel,{weekday:'long',day:'numeric',month:'long'})}`;
+  $('read').innerHTML=r.map((x,k)=>`<p>${link(x)}<button data-k="${k}" lang="ta" aria-label="Read ${ref(x)} in Tamil">தமிழ்</button></p>`).join('');
+  if(tamil.day)tamilShow();
+  $('tick').textContent=on?'Read':'Mark as read';$('tick').setAttribute('aria-pressed',on);$('tick').disabled=!ready;
+  $('msg').innerHTML=`<strong>Day ${sel+1} of 365</strong>About ${m} minutes. ${on?'Press the seal again to undo.':'Press the seal when you finish.'}`;
+  $('prev').disabled=sel===0;$('next').disabled=sel===N-1;
+}
+function rest(){
+  const t=todayIx();
+  cells.forEach((c,i)=>{c.classList.toggle('done',!!ticks[id(i)]);c.tabIndex=i===sel?0:-1;i===sel?c.setAttribute('aria-current','date'):c.removeAttribute('aria-current')});
+  for(const li of $('list').children){const i=+li.dataset.i,c=li.querySelector('input');c.checked=!!ticks[id(i)];c.disabled=!ready;li.classList.toggle('now',i===sel)}
+  const got={};let days=0,ch=0,late=0;
+  P.days.forEach(([r],i)=>{if(ticks[id(i)]){days++;r.forEach(([b,x,y])=>{got[b]=(got[b]||0)+y-x+1;ch+=y-x+1})}else if(i<t)late++});
+  names.forEach((b,k)=>{$('c'+k).textContent=`${got[b]||0} of ${P.books[b]}`;$('p'+k).style.width=(got[b]||0)/P.books[b]*100+'%'});
+  $('fill').style.width=ch/1189*100+'%';
+  $('stat').textContent=ready?`${ch.toLocaleString('en')} chapters read, ${(1189-ch).toLocaleString('en')} to go.`+(t<0?` Starts in ${-t} day${t===-1?'':'s'}, on Friday 1 January.`:late?` ${late} earlier day${late===1?'':'s'} to catch up.`:days?' You are up to date.':''):'';
+}
+const paint=()=>{left();rest()};
+
+/* ---------- memory: kept in this browser ---------- */
+const K='bible2027-state';
+const say=(t,bad)=>{$('save').textContent=t;$('save').classList.toggle('bad',!!bad)};
+const clean=o=>{const t={};if(o&&typeof o==='object')for(const[k,v]of Object.entries(o))if(IDS.has(k)&&v)t[k]=typeof v==='string'?v:new Date().toISOString();return t};
+const state=()=>({v:1,ticks,lastDay:id(sel),tamilSize:tamil.size});
+function save(){
+  try{localStorage.setItem(K,JSON.stringify(state()));say('Saved on this device')}catch(e){say('This browser is blocking saved data, so your progress can’t be kept.',true)}
+}
+function load(){
+  let l=null;try{l=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
+  if(l){ticks=clean(l.ticks);if(l.tamilSize>=14&&l.tamilSize<=34){tamil.size=l.tamilSize;tamilSize()}
+    const t=todayIx();if((t<0||t>=N)&&IDS.has(l.lastDay)){sel=P.days.findIndex((_,i)=>id(i)===l.lastDay);mon=date(sel).getMonth();list()}}
+  ready=true;say('Your progress is saved on this device');paint();navigator.storage?.persist?.();
+}
+function mark(i,on,el){
+  if(!ready)return;on?ticks[id(i)]=new Date().toISOString():delete ticks[id(i)];
+  paint();save();if(on&&el)burst(el);
+}
+
+/* ---------- leaves with a real bend ---------- */
+const tex=[];
+function textures(){
+  TEXT.forEach(([title,txt],n)=>{
+    const c=document.createElement('canvas');c.width=640;c.height=800;const x=c.getContext('2d');
+    x.fillStyle='#fbfaf4';x.fillRect(0,0,640,800);x.fillStyle='#1c318c';x.font='700 26px Alegreya,Georgia,serif';x.textAlign='center';x.fillText(title,320,46);x.textAlign='left';
+    x.fillStyle='#33364a';x.font='15px Alegreya,Georgia,serif';const w=(txt+' '+txt+' '+txt).split(' ');let col=0,y=78,line='',v=0;
+    for(const s of w){if(x.measureText(line+s).width>262){x.fillText(line,42+col*294,y);line='';y+=19;if(y>770){y=78;if(++col>1)break}}line+=s+' '}
+    x.fillStyle='#d9b75a';x.fillRect(319,66,1.5,700);
+    tex.push(c.toDataURL('image/jpeg',.85));
+  });
+}
+const SEG=7;
+function leaf(host,w,n){
+  const el=document.createElement('div');el.className='leaf';let p=el;const st=[],sw=w/SEG;
+  for(let k=0;k<SEG;k++){
+    const s=document.createElement('div');s.className='st';s.style.cssText=`left:${k?sw:0}px;width:${sw+.6}px`;
+    const a=document.createElement('b'),b=document.createElement('b'),h='100%';
+    a.style.background=`url(${tex[n%tex.length]}) ${-k*sw}px 0/${w}px ${h}`;b.style.background=`url(${tex[(n+1)%tex.length]}) ${-(SEG-1-k)*sw}px 0/${w}px ${h}`;
+    s.append(a,b);p.append(s);p=s;st.push([s,a,b]);
+  }
+  host.append(el);
+  return{el,set(q,z,amp=20){ // q 0 = lying right, 1 = lying left
+    const e=q<.5?2*q*q:1-2*(1-q)**2,bend=Math.sin(q*Math.PI)*amp;let sum=0;
+    el.style.transform=`translateZ(${z}px)`;
+    st.forEach(([s,a,b],k)=>{const r=k?bend*(q<.5?1:.6)*(k<SEG/2?.5:1):-180*e-bend*1.2;sum+=r;s.style.transform=`rotateY(${r}deg)`;const o=1-.42*Math.abs(Math.sin(sum*Math.PI/180));a.style.opacity=b.style.opacity=o});
+  }};
+}
+
+/* ---------- opening ---------- */
+const DUR=9200,LV=innerWidth<=860?9:16;let leaves=[],raf=0,start=0,playing=false,W,H,D=64,rects=[];
+const ss=(t,a,b)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
+const rnd=(n=>()=>(n=(n*16807)%2147483647)/2147483647)(2027);
+const GL='אבגדהוזחטיכלמנסעפצקרשתΑΩαβγδλπφψωஅஆஇஉஎஒகசதபமவழளறன';
+const parts=P.days.map(([r],i)=>({a:rnd()*6.283,r:.15+rnd()*.85,h:rnd(),sp:.7+rnd()*.9,t0:2500+rnd()*2500,land:6500+i*4.4+rnd()*260,c:sec(r[0][0]),g:GL[Math.floor(rnd()*GL.length)]}));
+const stars=Array.from({length:150},()=>[rnd(),rnd(),rnd()*1.5+.3]);
+const fx=$('fx'),X=fx.getContext('2d');let glyph={};
+function size(){const d=Math.min(devicePixelRatio||1,1.5);fx.width=innerWidth*d;fx.height=innerHeight*d;X.setTransform(d,0,0,d,0,0);W=$('cam').offsetWidth;H=$('cam').offsetHeight}
+function sprite(ch){return glyph[ch]??=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.font='700 40px Alegreya,Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor='#ffb52e';x.shadowBlur=12;x.fillStyle='#ffd566';x.fillText(ch,32,34);return c})()}
+function box(el,right){el.innerHTML=`<i class="f" style="transform:translateZ(${D}px)"></i><i style="--a:90deg;top:0;height:100%;width:${D}px;${right?'right:0;transform-origin:100% 50%;transform:rotateY(90deg)':'left:0;transform-origin:0 50%;transform:rotateY(-90deg)'}"></i><i style="--a:0deg;left:0;width:100%;height:${D}px;top:0;transform-origin:50% 0;transform:rotateX(90deg)"></i><i style="--a:0deg;left:0;width:100%;height:${D}px;bottom:0;transform-origin:50% 100%;transform:rotateX(-90deg)"></i>`}
+$('rays').innerHTML=Array.from({length:36},(_,i)=>{const a=i*Math.PI/18,l=i%2?96:122;return`<path d="M${200+Math.cos(a)*62} ${190+Math.sin(a)*62}L${200+Math.cos(a)*l} ${190+Math.sin(a)*l}"/>`}).join('');
+function build(){
+  size();D=Math.round(Math.max(26,W*.05));$('spine').style.width=D+'px';box($('bl'),false);box($('br'),true);
+  $('bl').firstChild.style.background=`url(${tex[1]}) 0/100% 100%`;$('br').firstChild.style.background=`url(${tex[0]}) 0/100% 100%`;
+  $('leaves').innerHTML='';leaves=Array.from({length:LV},(_,i)=>leaf($('leaves'),W/2,i));
+  $('year').classList.add('fly');cells.forEach(c=>c.classList.remove('in'));
+  rects=cells.map(c=>{const r=c.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width,r.height]});
+}
+function frame(t){
+  const op=ss(t,1500,2900),fl=ss(t,2600,5700),flat=ss(t,5300,6500),hov=Math.sin(t/700)*(1-flat);
+  // camera: hero angle, then a full turn while the pages fly, then flat to the reader
+  const rx=mix(mix(24,54,ss(t,1500,3000)),0,flat),rz=mix(-7,360,ss(t,2300,6400)),ry=mix(-30,0,ss(t,1400,2800));
+  const shake=t>1000&&t<1700?Math.sin(t/14)*5*ss(t,1000,1600):0;
+  const sc=mix(mix(innerWidth<=860?1.15:.64,innerWidth<=860?.9:.62,ss(t,2300,3800)),1,ss(t,5000,6500));
+  $('cam').style.transform=`translate(${-W/4*(1-op)*sc+shake}px,${hov*8+H*.04*(1-flat)}px) scale(${sc}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+  const dr=mix(D,D*.5,Math.max(op*.05,fl)),dl=D-dr;
+  $('br').style.transform=`scaleZ(${dr/D})`;$('bl').style.transform=`scaleZ(${Math.max(.01,dl/D)})`;$('bl').style.visibility=op>.98?'visible':'hidden';
+  $('cover').style.transform=`translateZ(${mix(D+3,-2,op)}px) rotateY(${-180*op}deg)`;
+  $('spine').style.transform=`rotateY(${-90-90*op}deg) scaleX(${1-op*.98})`;$('back').style.transform='translateZ(-2px)';
+  $('sheen').style.backgroundPosition=`${mix(100,0,ss(t,200,1500))}% 0`;
+  leaves.forEach((l,i)=>{const s=2500+i*165,q=clamp((t-s)/(820-i*12),0,1);l.el.style.visibility=op>.35?'visible':'hidden';l.set(q,mix(dr+1+(LV-i)*.7,dl+1+i*.7,q),26-i*.4)});
+  const g=ss(t,1300,2700)*(1-ss(t,5600,6700));$('glow').style.opacity=g*(.62+.12*Math.sin(t/90));$('glow').style.transform=`translate3d(${W/4*(1-op)}px,0,${D+30}px) scale(${.35+g*.55})`;
+  draw(t);
+  const on=t>6350;$('app').classList.toggle('on',on);$('app').style.opacity=on?ss(t,6350,6900):'';$('scene').style.opacity=1-ss(t,6800,7100);$('hint').style.opacity=1-ss(t,6200,6500);
+}
+function draw(t){
+  const w=innerWidth,h=innerHeight,cx=w/2,cy=h/2;X.clearRect(0,0,w,h);
+  X.fillStyle='#fff';const sa=1-ss(t,6200,7e3);for(const[a,b,s]of stars){X.globalAlpha=sa*(.35+.35*Math.sin(t/400+a*40));X.fillRect(a*w,b*h,s,s)}
+  const ray=ss(t,2300,3300)*(1-ss(t,5200,6200));
+  if(ray>0){X.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const a=i*.4488+t/2600*(i%2?1:-.7),L=Math.max(w,h);const g=X.createRadialGradient(cx,cy,10,cx,cy,L*.7);g.addColorStop(0,'#ffdf90');g.addColorStop(1,'#ffdf9000');X.globalAlpha=ray*.11;X.fillStyle=g;X.beginPath();X.moveTo(cx,cy);X.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);X.lineTo(cx+Math.cos(a+.13)*L,cy+Math.sin(a+.13)*L);X.fill()}X.globalCompositeOperation='source-over'}
+  for(const s of[2300,3500]){const q=(t-s)/1100;if(q>0&&q<1){X.globalAlpha=(1-q)*.7;X.strokeStyle='#ffe3a0';X.lineWidth=10*(1-q)+1;X.beginPath();X.ellipse(cx,cy,q*w*.7,q*w*.32,0,0,7);X.stroke()}}
+  const R=Math.min(w*.46,h*.8);
+  parts.forEach((p,i)=>{
+    const born=ss(t,p.t0,p.t0+900);if(!born)return;const land=ss(t,p.land-1100,p.land);if(land>=1){cells[i].classList.add('in');const f=(t-p.land)/260;if(f<1){const[x,y,a,b]=rects[i];X.globalAlpha=1-f;X.fillStyle='#fff3c4';const k=f*7;X.fillRect(x-a/2-k,y-b/2-k,a+2*k,b+2*k)}return}
+    const a=p.a+(t-p.t0)/1000*p.sp*2.1,r=R*p.r*born,lift=(p.h*.75-.3)*h*.75*born;
+    let x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.38-lift;const depth=1+Math.sin(a)*.4;let z=(18+p.r*22)*depth;
+    const T=rects[i];x=mix(x,T[0],land);y=mix(y,T[1],land)-Math.sin(land*Math.PI)*60;
+    if(land<.55){X.globalAlpha=born*(.55+.45*depth/1.4);X.drawImage(sprite(p.g),x-z,y-z,z*2,z*2)}
+    if(land>.35){X.globalAlpha=ss(land,.35,.7);X.fillStyle=COL[p.c];const k=mix(1.9,1,land);X.fillRect(x-T[2]/2*k,y-T[3]/2*k,T[2]*k,T[3]*k)}
+  });
+  X.globalAlpha=1;
+}
+function loop(now){if(!playing)return;const t=now-start;if(t>=DUR)return end();frame(t);raf=requestAnimationFrame(loop)}
+function end(){
+  playing=false;cancelAnimationFrame(raf);document.body.classList.remove('intro');$('scene').style.display='none';$('hint').style.display='none';
+  $('app').classList.add('on');$('app').style.opacity='';$('year').classList.remove('fly');X.clearRect(0,0,innerWidth,innerHeight);$('leaves').innerHTML='';
+}
+function play(){
+  scrollTo(0,0);tab('yearv');document.body.classList.add('intro');$('scene').style.display='';$('scene').style.opacity=1;$('hint').style.display='';$('app').classList.remove('on');$('app').style.opacity='';
+  build();playing=true;start=performance.now();raf=requestAnimationFrame(loop);
+}
+$('skip').onclick=$('scene').onclick=()=>playing&&end();
+addEventListener('keydown',e=>{if(playing&&e.key==='Escape')end()});
+let lastW=innerWidth;addEventListener('resize',()=>{if(playing&&Math.abs(innerWidth-lastW)>40)end();lastW=innerWidth;size()});
+$('again').onclick=play;
+
+/* ---------- page turn and seal ---------- */
+let fr=0,after=null;
+function go(i){
+  i=clamp(i);if(i===sel)return;const dir=i>sel?1:-1;
+  if(after){cancelAnimationFrame(fr);after()}
+  sel=i;const m=date(sel).getMonth();if(m!==mon){mon=m;list()}rest();if(ready)save();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||innerWidth<=860){left();return}
+  if(dir<0)left();
+  const f=$('flip');f.innerHTML='';const l=leaf(f,f.clientWidth/2,i),t0=performance.now();
+  after=()=>{after=null;left();f.innerHTML=''};
+  const step=n=>{const q=Math.min(1,(n-t0)/720);l.set(dir>0?q:1-q,2,22);if(q>=1)return after();fr=requestAnimationFrame(step)};
+  l.set(dir>0?0:1,2);fr=requestAnimationFrame(step);
+}
+function burst(el){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  el.animate([{transform:'scale(1.7) rotate(-14deg)',opacity:.2},{transform:'scale(.92)',opacity:1,offset:.55},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,0,.2,1)'});
+  const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,t0=performance.now()+200,B=Array.from({length:70},(_,i)=>[Math.random()*6.283,90+Math.random()*260,'✦אΩ'[i%3],8+Math.random()*12]);
+  const step=n=>{if(playing)return;const q=(n-t0)/1100;X.clearRect(0,0,innerWidth,innerHeight);if(q>=1)return;if(q>0)for(const[a,v,g,z]of B){X.globalAlpha=1-q;const e=1-(1-q)**3;X.fillStyle='#d79a1c';X.font=`700 ${z*1.6}px Alegreya,Georgia,serif`;X.fillText(g,cx+Math.cos(a)*v*e,cy+Math.sin(a)*v*e+q*q*130)}X.globalAlpha=1;requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+function tab(v){for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='tamilv')tamilShow()}
+$('read').onclick=e=>{const b=e.target.closest('button');if(b){tamil.day=true;tab('tamilv');tamilShow(+b.dataset.k)}};
+$('tday').onclick=()=>{tamil.day=true;tamilShow()};
+$('tb').onchange=e=>{tamil.day=false;tamil.b=+e.target.value;tamil.c=1;tamilShow()};
+$('tc').onchange=e=>{tamil.day=false;tamil.c=+e.target.value;tamilShow()};
+const zoom=d=>{tamil.size=clamp(tamil.size+d,14,34);tamilSize();if(ready)save()};
+$('tm').onclick=()=>zoom(-2);$('tp').onclick=()=>zoom(2);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)};
+$('tick').onclick=()=>{if(after){cancelAnimationFrame(fr);after()}mark(sel,!ticks[id(sel)],$('tick'))};
+$('prev').onclick=()=>go(sel-1);$('next').onclick=()=>go(sel+1);
+$('todo').onclick=()=>{const i=P.days.findIndex((_,i)=>!ticks[id(i)]);go(i<0?N-1:i)};
+$('year').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('year').onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();go(sel+k);cells[sel].focus()}};
+$('months').onclick=e=>{const b=e.target.closest('button');if(b){mon=+b.dataset.m;list();rest()}};
+$('list').onchange=e=>mark(+e.target.closest('li').dataset.i,e.target.checked);
+$('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state())],{type:'application/json'}));a.download='bible-2027-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);say('Backup saved to your downloads')};
+$('restore').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text()),t=clean(Array.isArray(a)?Object.fromEntries(a.map(k=>[k,true])):a.ticks);if(!Array.isArray(a)&&!a.ticks)throw 0;ticks={...t,...ticks};paint();save()}catch(_){say('That file is not a backup from this page.',true)}e.target.value=''};
+list();paint();load();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(let i=0;i<66;i++)await fetch(`tamil/${i}.json`)}).catch(()=>{});
+window.__bible={frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
+(document.fonts?.load?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('700 20px Alegreya','א')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>{textures();size();matchMedia('(prefers-reduced-motion:reduce)').matches?(tab('yearv'),end()):play()});
+}</script></body></html>
