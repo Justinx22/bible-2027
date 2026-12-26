@@ -13,7 +13,7 @@ html,body{height:100%}
 body{margin:0;background:#070b20 radial-gradient(90vw 80vh at 50% 45%,#24358f,#101a4c 45%,#070b20 100%) fixed;color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-h1,h2,#read{font-family:Alegreya,Georgia,serif;margin:0;line-height:1.08}
+h1,h2,h3,#read{font-family:Alegreya,Georgia,serif;margin:0;line-height:1.08}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 /* 3D book */
 #scene{position:fixed;inset:0;perspective:2200px;display:grid;place-items:center;z-index:2;cursor:pointer}
@@ -48,11 +48,17 @@ h1,h2,#read{font-family:Alegreya,Georgia,serif;margin:0;line-height:1.08}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--dim)}
 .top h1{font-size:22px;color:var(--blue)}
 .link{background:none;border:0;padding:6px 0;color:var(--blue);text-decoration:underline;text-underline-offset:3px;font-size:16px}
-#when{margin:clamp(14px,4vh,44px) 0 10px;font-size:19px}
-#read p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 12px}
-#read button{font:700 17px "Noto Serif Tamil","Nirmala UI",sans-serif;background:var(--blue);color:#fff;border:0;border-radius:6px;min-height:44px;padding:6px 16px}#read button:hover{background:#2a45b8}
-#read a{color:var(--ink);font-size:clamp(32px,4.1vw,54px);text-decoration:underline;text-decoration-thickness:2px;text-decoration-color:var(--gold);text-underline-offset:7px}
-#read a:hover{color:var(--blue)}
+#when{margin:clamp(12px,2.6vh,26px) 0 8px;font-size:19px;color:var(--dim)}#when b{color:var(--ink)}
+#live{flex:1;display:flex;flex-direction:column;min-height:0}#soon{display:none}[hidden]{display:none!important}
+#read p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:0;padding:9px 0;border-bottom:1px solid var(--line)}#read p:first-child{border-top:1px solid var(--line)}
+#read strong{font-size:clamp(29px,3.1vw,42px);line-height:1.1}#read span{display:flex;gap:8px}
+#read a,#read button{display:grid;place-items:center;font:700 17px "Alegreya Sans","Noto Serif Tamil","Nirmala UI",sans-serif;background:none;color:var(--blue);border:1.5px solid var(--blue);border-radius:6px;min-height:44px;min-width:74px;padding:4px 14px;text-decoration:none}#read button{font-family:"Noto Serif Tamil","Nirmala UI",sans-serif;font-size:16px}
+#read a:hover,#read button:hover{background:var(--blue);color:#fff}
+#week{display:grid;grid-template-columns:32px repeat(7,1fr) 32px;gap:3px;margin-top:clamp(10px,2vh,20px)}
+#week button{border:0;background:none;border-radius:8px;min-height:58px;padding:4px 0;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;line-height:1;color:var(--dim)}
+#week b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:17px;color:var(--ink);border:1.5px solid transparent}
+#week .on b{background:var(--gold);color:#2b1d00}#week .late b{border-color:#c98a8f}#week button[aria-current]{background:#e3e7f6;color:var(--blue);font-weight:700}#week .t{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#week svg{width:20px;height:20px}svg path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #mid{flex:1;display:flex;align-items:center;gap:22px;min-height:132px}
 #tick{flex:none;width:124px;height:124px;border:0;border-radius:47% 53% 50% 50%/52% 48% 54% 46%;background:radial-gradient(circle at 36% 30%,#d9444f,#a81f2b 52%,#75121c);color:#fff;font-weight:700;line-height:1.15;box-shadow:0 5px 10px #0005,inset 0 0 0 9px #0000001c,inset 0 2px 3px #fff5}
 #tick:hover{filter:brightness(1.1)}#tick:active{transform:scale(.95)}
@@ -60,13 +66,15 @@ h1,h2,#read{font-family:Alegreya,Georgia,serif;margin:0;line-height:1.08}
 #tick:disabled{opacity:.55}
 #mid p{margin:0;color:var(--dim)}#mid strong{display:block;color:var(--ink);font-size:20px}
 .nav{display:flex;flex-wrap:wrap;gap:8px}
+.nav:not(:has(>:not([hidden]))){display:none}
 .nav button{border:1px solid #b9b8ae;background:none;border-radius:6px;min-height:44px;padding:6px 14px}.nav button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
 button:disabled{opacity:.45;cursor:default}
 .bar{height:9px;background:#e4e1d0;border-radius:5px;margin-top:16px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s}
 #stat{margin:7px 0 0}#save{margin:2px 0 0;font-size:15px;color:var(--dim);min-height:1.45em}#save.bad{color:var(--red);font-weight:700}
 .tabs{display:flex;gap:6px;margin-top:calc(-1*clamp(20px,3.4vh,38px));margin-bottom:18px}
-.tabs button{border:0;background:#8d1a25;color:#fff;padding:20px 15px 12px;min-height:58px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
-.tabs button[aria-pressed=true]{background:var(--blue);padding-bottom:20px}
+.tabs svg,.tabs .gl,.tabs [data-v=today]{display:none}
+.tabs button{border:0;background:#dfe3f1;color:var(--blue);padding:20px 15px 12px;min-height:58px;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
+.tabs button:hover{background:#cdd4ec}.tabs button[aria-pressed=true]{background:var(--blue);color:#fff;padding-bottom:20px}
 .view{flex:1;display:none;flex-direction:column;min-height:0}.view.on{display:flex}
 h2{font-size:28px}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 14px;padding:0;list-style:none;font-size:15px}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:6px;vertical-align:-1px}
@@ -74,9 +82,10 @@ h2{font-size:28px}
 #year span{grid-area:var(--m)/1;align-self:center;color:var(--dim)}
 #year button{grid-area:var(--m)/calc(var(--d) + 1);padding:0;border:0;border-radius:3px;position:relative}
 #year.fly button{opacity:0}#year.fly button.in{opacity:1}
-#year button.done::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #171c33}
+#year button.done::after{content:"";position:absolute;inset:0;margin:auto;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #171c3399}
 #year button[aria-current]{outline:3px solid var(--ink);outline-offset:1px;z-index:1}
-.s0{background:#2747bd}.s1{background:#d9482f}.s2{background:#eeb525}.s3{background:#8346a8}.s4{background:#1f8d62}.s5{background:#4aabda}
+.s0{--c:#2747bd}.s1{--c:#d9482f}.s2{--c:#eeb525}.s3{--c:#8346a8}.s4{--c:#1f8d62}.s5{--c:#4aabda}[class*=s]:is(.s0,.s1,.s2,.s3,.s4,.s5){background:var(--c)}
+#year button:not(.done){background:color-mix(in srgb,var(--c) 30%,var(--paper))}#year.fly button{background:var(--c)}#year button{transition:background .5s}
 .months{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}
 .months button{border:1px solid #b9b8ae;background:none;border-radius:6px;min-height:40px;padding:4px}.months button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #tools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#tools select,#tools button{font:16px "Alegreya Sans","Noto Serif Tamil","Nirmala UI",sans-serif;color:inherit;background:none;border:1px solid #b9b8ae;border-radius:6px;min-height:44px;padding:4px 10px}#tools select{flex:1 1 110px}
@@ -91,10 +100,33 @@ h2{font-size:28px}
 #books div{border-bottom:1px solid var(--line);padding:7px 0;display:grid;grid-template-columns:1fr auto;gap:0 8px}#books small{color:var(--dim);font-size:14px}
 #books .p{grid-column:1/-1;height:5px;background:var(--line);margin-top:4px;border-radius:3px;overflow:hidden}#books .p i{display:block;height:100%}
 .note{color:var(--dim);margin:4px 0 10px;font-size:16px}
+#guide{flex:1;overflow-y:auto;padding-right:14px;scrollbar-width:thin}#guide h3{font-size:21px;margin:22px 0 4px;color:var(--blue)}#guide p,#guide ul{margin:0;max-width:62ch}#guide .lead{font-size:19px;margin-top:8px}
+#guide ol{list-style:none;counter-reset:s;padding:0;margin:18px 0 0}#guide ol li{counter-increment:s;position:relative;padding:0 0 14px 50px}#guide ol li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2b1d00;font-weight:700}#guide ol h3{margin:0 0 2px;padding-top:4px}#guide ul{padding-left:20px}#guide .nav{margin:16px 0 8px}
+#ttext .fin{font:700 18px "Alegreya Sans",sans-serif;background:var(--red);color:#fff;border:0;border-radius:6px;min-height:50px;width:100%;margin:22px 0 12px}#ttext .fin.on{background:var(--gold);color:#2b1d00}
+/* before 1 January */
+.wait #live,.wait #week,.wait #tabs{display:none}.wait #R{padding-top:clamp(20px,3.4vh,38px)}
+.wait #L{background:radial-gradient(120% 90% at 30% 20%,#2a3f9f,#152361 62%,#0f1a50);color:#fff}.wait .top h1{color:#fff}.wait #me-open{background:none;box-shadow:inset 0 0 0 1.5px #aab6ea}
+.wait #soon{display:flex;flex-direction:column;flex:1;min-height:0;overflow-y:auto;scrollbar-width:none}
+#cd-l{font:700 clamp(24px,2.5vw,32px)/1.1 Alegreya,Georgia,serif;margin:clamp(18px,5vh,52px) 0 10px}#cd{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:0 clamp(16px,2.2vw,34px)}#cd span{display:grid}
+#cd b{font:700 clamp(50px,5.6vw,80px)/1 Alegreya,Georgia,serif;color:#f6cd5b;font-variant-numeric:lining-nums tabular-nums}#cd i{font-style:normal;color:#cfd7f7}
+#cd-at{margin:12px 0 0;color:#cfd7f7;font-size:18px}#soon h2{margin:auto 0 0;padding-top:24px}
+#ready{list-style:none;margin:8px 0 0;padding:0}#ready li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid #ffffff38}#ready strong{display:block;font-size:19px}#ready span{color:#cfd7f7;font-size:16px}
+#ready button{flex:none;background:var(--gold);color:#2b1d00;border:0;border-radius:6px;min-height:44px;padding:6px 18px;font-weight:700}
 #flip{position:absolute;inset:0;perspective:2200px;pointer-events:none;z-index:4}#flip *{transform-style:preserve-3d}
-@media(max-width:860px){body{overflow:auto}#app{position:relative;inset:auto;display:block;padding:18px}#spread{display:block;width:auto;height:auto}.page{overflow:visible}#R{padding-top:24px}#L,#R{background:var(--paper)}#mid{padding-block:18px}#flip{display:none}.tabs{margin-top:-24px}
-:root{--W:92vw;--H:64vw}#year{max-height:none;grid-template-columns:18px repeat(12,minmax(0,1fr));grid-template-rows:none}#year span{grid-area:1/calc(var(--m) + 1);text-align:center;font-size:13px}#year span b{display:none}#year button{grid-area:calc(var(--d) + 1)/calc(var(--m) + 1);height:22px}#ttext{overflow:visible}#list,#books{overflow:visible;padding:0}body.intro{overflow:hidden}.months{grid-template-columns:repeat(4,1fr)}}
-@media(max-height:680px) and (min-width:861px){#tick{width:96px;height:96px;font-size:15px}#mid{min-height:100px}#read a{font-size:32px}#read p{margin-bottom:6px}}
+@media(max-width:860px){body{overflow:auto;background:var(--paper)}body.intro{overflow:hidden;background:#070b20 radial-gradient(90vw 80vh at 50% 45%,#24358f,#101a4c 45%,#070b20 100%) fixed}
+#app{position:relative;inset:auto;display:block}#spread{display:block;width:auto;height:auto;filter:none}#spread::before{display:none}.page{overflow:visible;box-shadow:none;padding:0 20px 24px}#L,#R{background:var(--paper)}#flip{display:none}
+:root{--W:92vw;--H:64vw}
+#head{background:var(--blue);color:#fff;margin:0 -20px;padding:14px 14px 12px 20px}.top h1{color:#fff}#me-open{background:none;box-shadow:inset 0 0 0 1.5px #aab6ea}#week{margin-top:10px;margin-left:-8px;grid-template-columns:28px repeat(7,1fr) 28px}#week button{color:#cfd7f7}#week b{color:#fff}#week .on b{color:#2b1d00}#week .late b{border-color:#ffffff70}#week button[aria-current]{background:#fff;color:var(--blue)}#week button[aria-current]:not(.on) b{color:var(--blue)}
+#mid{padding-block:22px;gap:18px}#tick{width:118px;height:118px}
+body:not(.wait){padding-bottom:calc(66px + env(safe-area-inset-bottom))}body:not(.wait):not([data-v=today]) #L{display:none}body:not(.wait)[data-v=today] #R{padding:0}body:not(.wait) #R{padding-top:20px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;gap:0;background:var(--paper);border-top:1px solid #c9c7b8;padding:0 4px env(safe-area-inset-bottom)}
+.tabs button,.tabs button[aria-pressed=true]{flex:1;clip-path:none;background:none;color:var(--dim);min-height:62px;padding:6px 0;font-size:13.5px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:3px}.tabs [data-v=today]{display:grid}.tabs svg{display:block;width:24px;height:24px}.tabs .gl{display:block;font:700 19px/24px "Noto Serif Tamil","Nirmala UI",serif}
+.tabs button[aria-pressed=true]{color:var(--blue);font-weight:700;box-shadow:inset 0 3px var(--blue)}
+.intro .tabs{visibility:hidden}
+#year{max-height:none;grid-template-columns:18px repeat(12,minmax(0,1fr));grid-template-rows:none}#year span{grid-area:1/calc(var(--m) + 1);text-align:center;font-size:13px}#year span b{display:none}#year button{grid-area:calc(var(--d) + 1)/calc(var(--m) + 1);height:19px}
+#ttext,#guide{overflow:visible;padding-right:0}#ttext h3{scroll-margin-top:76px}#tools{position:sticky;top:0;background:var(--paper);padding:8px 0;margin:4px 0 8px;z-index:2;flex-wrap:nowrap}#tools select,#tools button{padding:4px 7px}#tools select{flex:1 1 0;width:0}#tools #tc{flex:0 0 58px}#tools button{flex:none}#read strong{font-size:27px}#read a,#read button{min-width:62px;padding:4px 10px}#read span{gap:6px}#list,#books{overflow:visible;padding:0}.months{grid-template-columns:repeat(6,1fr)}
+.wait #L{padding-bottom:26px}.wait #head{background:none}.wait #soon{overflow:visible}#cd{justify-content:space-between}#soon h2{margin-top:14px}.wait #R{padding-top:26px}}
+@media(max-height:720px) and (min-width:861px){#tick{width:92px;height:92px;font-size:15px}#mid{min-height:98px}#read strong{font-size:28px}#read p{padding:5px 0}#cd b{font-size:50px}#cd-l{margin-top:12px}#soon h2{padding-top:12px}#ready li{padding:7px 0}#week button{min-height:50px}}
 #sheet{display:none}
 @page{size:A4;margin:9mm 10mm}
 @media print{
@@ -135,12 +167,20 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
  <div id="glow"></div>
 </div></div>
 <div id="app"><div id="spread">
- <main class="page" id="L"><div class="top"><h1>Bible in 2027</h1><button class="link" id="again">Replay opening</button><button id="me-open" hidden>Sign in</button></div>
-  <p id="when" aria-live="polite"></p><div id="read"></div>
-  <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><p id="msg"></p></div>
-  <div class="nav"><button id="prev">Previous day</button><button id="next">Next day</button><button id="todo">First unread day</button></div>
-  <div class="bar"><i id="fill"></i></div><p id="stat"></p><p id="save" role="status">Loading your progress…</p></main>
- <section class="page" id="R"><div class="tabs" id="tabs"><button data-v="yearv">Year</button><button data-v="monthv">Months</button><button data-v="bookv">Books</button><button data-v="tamilv" lang="ta">தமிழ்</button></div>
+ <main class="page" id="L"><div id="head"><div class="top"><h1>Bible in 2027</h1><button id="me-open" hidden>Sign in</button></div>
+   <div id="week"></div></div>
+  <div id="live"><p id="when" aria-live="polite"></p><div id="read"></div>
+   <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><p id="msg"></p></div>
+   <div class="nav"><button id="now" hidden>Back to today</button><button id="todo" hidden></button></div>
+   <div class="bar"><i id="fill"></i></div><p id="stat"></p><p id="save" role="status">Loading your progress…</p></div>
+  <div id="soon"><p id="cd-l">Your Bible opens in</p><div id="cd" role="timer" aria-label="Countdown to 1 January 2027"><span><b id="cd-d">0</b><i>days</i></span><span><b id="cd-h">0</b><i>hours</i></span><span><b id="cd-m">0</b><i>minutes</i></span><span><b id="cd-s">0</b><i>seconds</i></span></div>
+   <p id="cd-at">It opens by itself on Friday 1 January at 12:00 AM.</p>
+   <h2>Get ready</h2><ul id="ready">
+    <li id="rd-home" hidden><div><strong>Add this app to your home screen</strong><span id="rd-homet"></span></div><button id="rd-homeb" hidden>Add</button></li>
+    <li id="rd-ph" hidden><div><strong>Open it on your phone too</strong><span>Go to justinx22.github.io/bible-2027 on your phone.</span></div></li>
+    <li id="rd-me" hidden><div><strong id="rd-met">Create your account</strong><span id="rd-mes">Keeps your progress safe and the same on phone and PC.</span></div><button id="rd-meb">Start</button></li>
+    <li id="rd-bell" hidden><div><strong id="rd-bellt">Turn on reminders</strong><span id="rd-bells">Your reading at 7 AM, and a nudge at 8 PM if you forget.</span></div><button id="rd-bellb">Turn on</button></li></ul></div></main>
+ <section class="page" id="R"><div class="tabs" id="tabs"><button data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.4 4.2 3 4.6v14c3.4-.4 6.5 0 9 1.9 2.5-1.9 5.6-2.3 9-1.9v-14c-3.4-.4-6.5 0-9 1.9zv14"/></svg>Today</button><button data-v="yearv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>Year</button><button data-v="monthv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.500 3.5V8"/></svg>Months</button><button data-v="bookv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15.500-4 .8z"/></svg>Books</button><button data-v="tamilv" lang="ta"><b class="gl" aria-hidden="true">அ</b>தமிழ்</button><button data-v="guidev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.300 9.500c.2-1.700 1.300-2.500 2.800-2.500s2.700 1 2.700 2.400c0 2-2.700 2.200-2.700 4.300M12.100 16.700v.4"/></svg>Guide</button></div>
   <div class="view on" id="yearv"><h2>The year at a glance</h2><ul class="key" id="key"></ul><div id="year"></div></div>
   <div class="view" id="monthv"><h2>Month by month</h2><div class="months" id="months"></div><ul id="list"></ul>
    <div class="nav" style="padding-top:12px"><button id="pen">Print full list</button><button id="pta">Print in <span lang="ta">தமிழ்</span></button></div></div>
@@ -148,6 +188,18 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
    <div class="nav" style="padding-top:12px"><button id="backup">Back up progress</button><button id="restore">Restore</button><input type="file" id="file" accept=".json" hidden aria-label="Backup file"></div></div>
   <div class="view" id="tamilv"><h2 id="thead" lang="ta">தமிழ் வேதாகமம்</h2><div id="tools"><button id="tday">Day’s reading</button><select id="tb" aria-label="Book"></select><select id="tc" aria-label="Chapter"></select><button id="tm" aria-label="Smaller text">A−</button><button id="tp" aria-label="Larger text">A+</button></div>
    <div id="ttext" lang="ta" tabindex="0"></div><p id="credit">Tamil Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and section headings are left out.</p></div>
+  <div class="view" id="guidev"><div id="guide"><h2>How to use this Bible</h2>
+   <p class="lead">You will read the whole Bible in 2027, a little each day. It takes about 11 minutes a day, and the app keeps count for you.</p>
+   <ol><li><h3>Open today’s reading</h3><p>From 1 January, the first page always shows the chapters for that day. There is nothing to look up.</p></li>
+   <li><h3>Choose your language</h3><p><b>NIV</b> opens the chapter in English on Bible Gateway, so it needs internet. <b lang="ta">தமிழ்</b> opens the Tamil Bible inside the app. On a phone it works offline once the app has finished its first download.</p></li>
+   <li><h3>Press the red seal</h3><p>When you finish, press <b>Mark as read</b>. The seal turns gold and your day is saved. Press it again if you made a mistake.</p></li>
+   <li><h3>Missed a day?</h3><p>Don’t worry. A <b>Catch up</b> button appears and takes you to the first day you missed.</p></li></ol>
+   <h3>Why the books are not in order</h3><p>Your plan moves between different parts of the Bible, so you are never in one kind of book for too long. Each book still runs from its first chapter to its last. Psalms and Proverbs are spread through the whole year.</p>
+   <h3>Reminders</h3><p>At 7 AM your phone shows the day’s reading. If you have not finished by 8 PM, you get one more reminder. If you have, you get a well done. Turn them on by tapping your name.</p>
+   <h3>New to the Bible?</h3><p>The Bible is 66 books in two parts. The Old Testament has 39 books from before Jesus. The New Testament has 27 about Jesus and the first churches. <b>John 3:16</b> means the book of John, chapter 3, verse 16.</p>
+   <h3>To get more from it</h3><ul><li>Read at the same time and place each day.</li><li>Pray a short prayer before you begin.</li><li>Read slowly. Ask what it says about God, and what you can do today.</li><li>Write down one verse to remember.</li></ul>
+   <h3>Keep it on paper too</h3><p>Print the full year on four pages and tick the days by hand.</p>
+   <div class="nav"><button id="gpen">Print the list</button><button id="gpta">Print in <span lang="ta">தமிழ்</span></button><button id="again">Replay the opening</button></div></div></div>
  </section><div id="flip"></div></div></div>
 <dialog id="me-dlg" aria-labelledby="me-h">
    <div id="me-out"><h2 id="me-h">Sign in</h2><p class="note">Your ticks stay the same on your phone and PC, and your phone gets daily reminders. Your name, email and ticks are stored in the family’s account service. The family organiser can see how far you have read.</p>
@@ -177,6 +229,7 @@ const ref=([b,x,y])=>((b==='Psalms'?'Psalm':b)+' '+(P.books[b]===1?'':x===y?x:x+
 const link=r=>`<a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(r[0]+' '+(r[1]===r[2]?r[1]:r[1]+'-'+r[2]))}&amp;version=NIV" target="_blank" rel="noopener">${ref(r)}</a>`;
 const todayIx=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(2027,0,1))/864e5)};
 const clamp=(i,a=0,b=N-1)=>Math.max(a,Math.min(b,i));
+const START=+new Date(2027,0,1),small=()=>innerWidth<=860;let wait=Date.now()<START,day0=todayIx();document.body.classList.toggle('wait',wait);
 let sel=clamp(todayIx()),mon=date(sel).getMonth(),ticks={},ready=false;
 
 /* ---------- Tamil reader ---------- */
@@ -195,8 +248,12 @@ async function tamilShow(jump){
   for(const[b,c,k]of want){const B=tamil.data[b],h=document.createElement('h3');h.textContent=B.c.length>1?`${B.n} ${c}`:B.n;box.append(h);if(k===jump)to=h;
     for(const[v,t]of B.c[c-1]){const p=document.createElement('p');if(v){const s=document.createElement('sup');s.textContent=v;p.append(s)}p.append(t);box.append(p)}}
   $('tb').value=tamil.b;$('tc').innerHTML=tamil.data[tamil.b].c.map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('tc').value=tamil.c;
-  box.scrollTop=to?to.offsetTop-box.offsetTop:0;if(jump!==undefined&&innerWidth<=860)(jump&&to||$('tamilv')).scrollIntoView();
+  tamil.at=tamil.day?sel:-1;
+  if(tamil.day&&!wait){const f=document.createElement('button');f.className='fin';f.onclick=()=>mark(sel,!ticks[id(sel)],f);box.append(f);fin()}
+  box.scrollTop=to?to.offsetTop-box.offsetTop:0;if(jump&&to&&small())to.scrollIntoView();
 }
+
+function fin(){const f=$('ttext').querySelector('.fin');if(f){const on=!!ticks[id(sel)];f.textContent=on?'Read. Press again to undo':'Mark as read';f.classList.toggle('on',on)}}
 
 /* ---------- plan ---------- */
 $('key').innerHTML=S.map((s,i)=>`<li><i class="s${i}"></i>${s}</li>`).join('');
@@ -211,22 +268,27 @@ function list(){
 }
 function left(){
   const[r,m]=P.days[sel],on=!!ticks[id(sel)];
-  $('when').textContent=`${sel===todayIx()?'Today, ':''}${fmt(sel,{weekday:'long',day:'numeric',month:'long'})}`;
-  $('read').innerHTML=r.map((x,k)=>`<p>${link(x)}<button data-k="${k}" lang="ta" aria-label="Read ${ref(x)} in Tamil">தமிழ்</button></p>`).join('');
-  if(tamil.day)tamilShow();
+  $('when').innerHTML=`${sel===todayIx()?'<b>Today</b>, ':''}${fmt(sel,{weekday:'long',day:'numeric',month:'long'})}`;
+  $('read').innerHTML=r.map((x,k)=>`<p><strong>${ref(x)}</strong><span>${link(x).replace(/>[^<]*<\/a>/,` aria-label="Read ${ref(x)} in English, NIV">NIV</a>`)}<button data-k="${k}" lang="ta" aria-label="Read ${ref(x)} in Tamil">தமிழ்</button></span></p>`).join('');
+  if(tamil.day&&tamil.at!==sel)tamilShow();else fin();
   $('tick').textContent=on?'Read':'Mark as read';$('tick').setAttribute('aria-pressed',on);$('tick').disabled=!ready;
   $('msg').innerHTML=`<strong>Day ${sel+1} of 365</strong>About ${m} minutes. ${on?'Press the seal again to undo.':'Press the seal when you finish.'}`;
-  $('prev').disabled=sel===0;$('next').disabled=sel===N-1;
+  $('now').hidden=sel===clamp(todayIx());week();
+}
+const chev=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+function week(){                               // Monday to Sunday around the chosen day
+  const a=sel-(date(sel).getDay()+6)%7,t=todayIx();
+  $('week').innerHTML=`<button data-i="${clamp(sel-7)}" aria-label="Previous week" ${a<=0?'disabled':''}>${chev('M15 5l-7 7 7 7')}</button>`+Array.from({length:7},(_,k)=>{const i=a+k;if(i<0||i>=N)return'<i></i>';const on=!!ticks[id(i)];return`<button data-i="${i}" class="${on?'on':i<t?'late':''}" ${i===sel?'aria-current="date"':''} aria-label="${fmt(i,{weekday:'long',day:'numeric',month:'long'})}${on?', read':i<t?', not read':''}"><span class="${i===t?'t':''}">${fmt(i,{weekday:'short'})}</span><b>${date(i).getDate()}</b></button>`}).join('')+`<button data-i="${clamp(sel+7)}" aria-label="Next week" ${a+7>=N?'disabled':''}>${chev('M9 5l7 7-7 7')}</button>`;
 }
 function rest(){
   const t=todayIx();
   cells.forEach((c,i)=>{c.classList.toggle('done',!!ticks[id(i)]);c.tabIndex=i===sel?0:-1;i===sel?c.setAttribute('aria-current','date'):c.removeAttribute('aria-current')});
   for(const li of $('list').children){const i=+li.dataset.i,c=li.querySelector('input');c.checked=!!ticks[id(i)];c.disabled=!ready;li.classList.toggle('now',i===sel)}
-  const got={};let days=0,ch=0,late=0;
-  P.days.forEach(([r],i)=>{if(ticks[id(i)]){days++;r.forEach(([b,x,y])=>{got[b]=(got[b]||0)+y-x+1;ch+=y-x+1})}else if(i<t)late++});
+  const got={};let days=0,ch=0,late=0,first;
+  P.days.forEach(([r],i)=>{if(ticks[id(i)]){days++;r.forEach(([b,x,y])=>{got[b]=(got[b]||0)+y-x+1;ch+=y-x+1})}else if(i<t){late++;first??=i}});$('todo').hidden=!late||first===sel;$('todo').textContent=late?`Catch up: ${sd(first)}`:'';$('todo').dataset.i=first;
   names.forEach((b,k)=>{$('c'+k).textContent=`${got[b]||0} of ${P.books[b]}`;$('p'+k).style.width=(got[b]||0)/P.books[b]*100+'%'});
   $('fill').style.width=ch/1189*100+'%';
-  $('stat').textContent=ready?`${ch.toLocaleString('en')} chapters read, ${(1189-ch).toLocaleString('en')} to go.`+(t<0?` Starts in ${-t} day${t===-1?'':'s'}, on Friday 1 January.`:late?` ${late} earlier day${late===1?'':'s'} to catch up.`:days?' You are up to date.':''):'';
+  $('stat').textContent=ready?`${ch.toLocaleString('en')} chapters read, ${(1189-ch).toLocaleString('en')} to go.`+(late?` ${late} earlier day${late===1?'':'s'} to catch up.`:days?' You are up to date.':''):'';
 }
 const paint=()=>{left();rest()};
 
@@ -245,7 +307,7 @@ function load(){
   ready=true;say('Your progress is saved on this device');paint();navigator.storage?.persist?.();
 }
 function mark(i,on,el){
-  if(!ready)return;on?ticks[id(i)]=new Date().toISOString():delete ticks[id(i)];
+  if(!ready||wait)return;on?ticks[id(i)]=new Date().toISOString():delete ticks[id(i)];
   paint();save();__bible.onTick?.(id(i),ticks[id(i)]);if(on){if(el)burst(el);__bible.onRead?.(i)}
 }
 
@@ -295,7 +357,8 @@ function build(){
   $('bl').firstChild.style.background=`url(${tex[1]}) 0/100% 100%`;$('br').firstChild.style.background=`url(${tex[0]}) 0/100% 100%`;
   $('leaves').innerHTML='';leaves=Array.from({length:LV},(_,i)=>leaf($('leaves'),W/2,i));
   $('year').classList.add('fly');cells.forEach(c=>c.classList.remove('in'));
-  rects=cells.map(c=>{const r=c.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r.width,r.height]});
+  const T=$(wait?'cd':'tick').getBoundingClientRect();        // no year grid on screen: everything flies into the seal or the countdown
+  rects=cells.map(c=>{const r=c.getBoundingClientRect();return r.width?[r.left+r.width/2,r.top+r.height/2,r.width,r.height]:[T.left+T.width*(.15+rnd()*.7),T.top+T.height*(.2+rnd()*.6),5,5]});
 }
 function frame(t){
   const op=ss(t,1500,2900),fl=ss(t,2600,5700),flat=ss(t,5300,6500),hov=Math.sin(t/700)*(1-flat);
@@ -337,12 +400,12 @@ function end(){
   $('app').classList.add('on');$('app').style.opacity='';$('year').classList.remove('fly');X.clearRect(0,0,innerWidth,innerHeight);$('leaves').innerHTML='';
 }
 function play(){
-  scrollTo(0,0);tab('yearv');document.body.classList.add('intro');$('scene').style.display='';$('scene').style.opacity=1;$('hint').style.display='';$('app').classList.remove('on');$('app').style.opacity='';
+  if(playing)end();scrollTo(0,0);home();document.body.classList.add('intro');$('scene').style.display='';$('scene').style.opacity=1;$('hint').style.display='';$('app').classList.remove('on');$('app').style.opacity='';
   build();playing=true;start=performance.now();raf=requestAnimationFrame(loop);
 }
 $('skip').onclick=$('scene').onclick=()=>playing&&end();
 addEventListener('keydown',e=>{if(playing&&e.key==='Escape')end()});
-let lastW=innerWidth;addEventListener('resize',()=>{if(playing&&Math.abs(innerWidth-lastW)>40)end();lastW=innerWidth;size()});
+let lastW=innerWidth;addEventListener('resize',()=>{if(playing&&Math.abs(innerWidth-lastW)>40)end();lastW=innerWidth;size();if(!small()&&document.body.dataset.v==='today')tab('yearv')});
 $('again').onclick=play;
 
 /* ---------- page turn and seal ---------- */
@@ -374,7 +437,8 @@ function burst(el){
   const step=n=>{if(playing)return;const q=(n-t0)/1100;X.clearRect(0,0,innerWidth,innerHeight);if(q>=1)return;if(q>0)for(const[a,v,g,z]of B){X.globalAlpha=1-q;const e=1-(1-q)**3;X.fillStyle='#d79a1c';X.font=`700 ${z*1.6}px Alegreya,Georgia,serif`;X.fillText(g,cx+Math.cos(a)*v*e,cy+Math.sin(a)*v*e+q*q*130)}X.globalAlpha=1;requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
-function tab(v){for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='tamilv')tamilShow()}
+const home=()=>tab(wait?'guidev':small()?'today':'yearv');
+function tab(v){if(small()&&!wait&&document.body.dataset.v!==v)scrollTo(0,0);document.body.dataset.v=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));if(v==='tamilv')tamilShow()}
 $('read').onclick=e=>{const b=e.target.closest('button');if(b){tamil.day=true;tab('tamilv');tamilShow(+b.dataset.k)}};
 $('tday').onclick=()=>{tamil.day=true;tamilShow()};
 $('tb').onchange=e=>{tamil.day=false;tamil.b=+e.target.value;tamil.c=1;tamilShow()};
@@ -382,10 +446,10 @@ $('tc').onchange=e=>{tamil.day=false;tamil.c=+e.target.value;tamilShow()};
 const zoom=d=>{tamil.size=clamp(tamil.size+d,14,34);tamilSize();if(ready)save()};
 $('tm').onclick=()=>zoom(-2);$('tp').onclick=()=>zoom(2);
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(b.dataset.v)};
+$('week').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);$('week').querySelector('[aria-current]')?.focus({preventScroll:true})}};
 $('tick').onclick=()=>{if(after){cancelAnimationFrame(fr);after()}mark(sel,!ticks[id(sel)],$('tick'))};
-$('prev').onclick=()=>go(sel-1);$('next').onclick=()=>go(sel+1);
-$('todo').onclick=()=>{const i=P.days.findIndex((_,i)=>!ticks[id(i)]);go(i<0?N-1:i)};
-$('year').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('now').onclick=()=>go(todayIx());$('todo').onclick=()=>go(+$('todo').dataset.i);$('gpen').onclick=()=>print1(false);$('gpta').onclick=()=>print1(true);
+$('year').onclick=e=>{const b=e.target.closest('button');if(b){go(+b.dataset.i);if(small())tab('today')}};
 $('year').onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();go(sel+k);cells[sel].focus()}};
 $('months').onclick=e=>{const b=e.target.closest('button');if(b){mon=+b.dataset.m;list();rest()}};
 $('list').onchange=e=>mark(+e.target.closest('li').dataset.i,e.target.checked);
@@ -393,7 +457,21 @@ $('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createOb
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text()),t=clean(Array.isArray(a)?Object.fromEntries(a.map(k=>[k,true])):a.ticks);if(!Array.isArray(a)&&!a.ticks)throw 0;ticks={...t,...ticks};paint();save()}catch(_){say('That file is not a backup from this page.',true)}e.target.value=''};
 list();paint();const loaded=load();
+if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone&&small()){
+  $('rd-home').hidden=false;$('rd-homet').textContent=/iPhone|iPad/.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen. Open the app from its icon and do the next steps there.':'In your browser menu, tap Add to Home screen. Then open the app from its icon.';
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('rd-homet').textContent='Opens like any other app, even offline.';$('rd-homeb').hidden=false;$('rd-homeb').onclick=async()=>{e.prompt();if((await e.userChoice).outcome==='accepted')$('rd-home').hidden=true}});
+}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(let i=0;i<66;i++)await fetch(`tamil/${i}.json`)}).catch(()=>{});
-window.__bible={pc:false,loaded,ticks:()=>({...ticks}),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){ticks=clean(t);paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
-(document.fonts?.load?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('700 20px Alegreya','א')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>{textures();size();matchMedia('(prefers-reduced-motion:reduce)').matches?(tab('yearv'),end()):play()});
-}</script><script src="config.js?v=9f4e1dbb"></script><script src="supabase.js?v=9f4e1dbb"></script><script src="cloud.js?v=9f4e1dbb"></script></body></html>
+window.__bible={pc:false,get wait(){return wait},loaded,ticks:()=>({...ticks}),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){ticks=clean(t);paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
+(document.fonts?.load?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('700 20px Alegreya','א')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>{textures();size();matchMedia('(prefers-reduced-motion:reduce)').matches?(home(),end()):play()});
+
+/* ---------- the countdown, midnight, and each new day ---------- */
+function clock(){
+  const ms=START-Date.now();
+  if(wait&&ms>0){const s=Math.ceil(ms/1e3);[['d',Math.floor(s/86400)],['h',Math.floor(s/3600)%24],['m',Math.floor(s/60)%60],['s',s%60]].forEach(([k,v])=>{const b=$('cd-'+k);if(b.textContent!==String(v)){b.textContent=v;b.nextSibling.textContent={d:'day',h:'hour',m:'minute',s:'second'}[k]+(v===1?'':'s')}});return}
+  const t=todayIx();
+  if(wait){wait=false;day0=t;document.body.classList.remove('wait');sel=clamp(t);mon=date(sel).getMonth();list();paint();$('me-dlg').close();matchMedia('(prefers-reduced-motion:reduce)').matches?home():play()}
+  else if(t!==day0){const was=sel===clamp(day0);day0=t;was?go(t):paint()}
+}
+clock();setInterval(clock,1e3);
+}</script><script src="config.js?v=36128d78"></script><script src="supabase.js?v=36128d78"></script><script src="cloud.js?v=36128d78"></script></body></html>

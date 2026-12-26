@@ -20,12 +20,14 @@
   const note = (t, bad) => { $('me-note').textContent = t; $('me-note').classList.toggle('bad', !!bad); };
   const dlg = $('me-dlg'), open = () => { if (!dlg.open) dlg.showModal(); };
   $('me-open').hidden = false; $('me-open').onclick = open;
+  $('rd-meb').onclick = open; $('rd-bellb').onclick = () => $('me-bell').click();
   $('me-close').onclick = () => { put('bible2027-later', 1); dlg.close(); };
   dlg.oncancel = () => put('bible2027-later', 1);
+  const used0 = !!get('bible2027-used');
   let join = false, busy = false;
   const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Create an account'; $('me-h').textContent = j ? 'Create your account' : 'Sign in'; $('me-name').required = j; $('me-mail').value ||= get('bible2027-mail') || ''; $('me-codet').textContent = j ? 'Pick a 4-digit code only you will use' : 'Your 4-digit code'; note(''); };
   $('me-swap').onclick = () => mode(!join);
-  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-as').textContent = me.email || ''; $('me-pin').textContent = me.code || ''; $('me-remind').checked = me.remind; } bell(); };
+  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-as').textContent = me.email || ''; $('me-pin').textContent = me.code || ''; $('me-remind').checked = me.remind; } $('rd-me').hidden = false; $('rd-met').textContent = me ? `Signed in as ${me.name}` : used0 ? 'Sign in to your account' : 'Create your account'; $('rd-meb').textContent = me ? 'View' : 'Start'; bell(); };
 
   $('me-form').onsubmit = async e => {
     e.preventDefault(); if (busy) return; busy = true; $('me-go').disabled = true; note(join ? 'Creating your account…' : 'Signing in…');
@@ -91,16 +93,17 @@
     const { error } = await sb.rpc('save_push', { p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); if (error) throw error;
   }
   async function bell() {
-    const b = $('me-bell'), t = $('me-bellt'); if (!me) return;
-    if (B.pc) { b.hidden = true; t.textContent = 'Notifications come to your phone. Sign in there with the same email and code, and turn them on.'; return; }
-    if (!can) { b.hidden = true; t.textContent = ios ? 'To get notifications on iPhone, tap Share, choose Add to Home Screen, then open the app from that icon.' : 'This browser cannot show notifications.'; return; }
-    if (Notification.permission === 'denied') { b.hidden = true; t.textContent = 'Notifications are blocked. Allow them for this site in your phone settings.'; return; }
-    const on = Notification.permission === 'granted' && await sub(); b.hidden = !!on;
+    const b = $('me-bell'), t = $('me-bellt'), rd = (show, on) => { $('rd-bell').hidden = !show; $('rd-bellb').hidden = !!on; $('rd-bellt').textContent = on ? 'Reminders are on' : 'Turn on reminders'; };
+    if (!me) return rd(false);
+    if (B.pc) { rd(false); b.hidden = true; t.textContent = 'Notifications come to your phone. Sign in there with the same email and code, and turn them on.'; return; }
+    if (!can) { rd(false); b.hidden = true; t.textContent = ios ? 'To get notifications on iPhone, tap Share, choose Add to Home Screen, then open the app from that icon.' : 'This browser cannot show notifications.'; return; }
+    if (Notification.permission === 'denied') { rd(false); b.hidden = true; t.textContent = 'Notifications are blocked. Allow them for this site in your phone settings.'; return; }
+    const on = Notification.permission === 'granted' && await sub(); b.hidden = !!on; rd(true, on);
     t.textContent = on ? 'Notifications are on for this phone.' : 'Notifications are off on this phone.';
   }
   $('me-bell').onclick = async () => {
     if (await Notification.requestPermission() === 'granted') {
-      try { await subscribe(); (await navigator.serviceWorker.ready).showNotification(`Reminders are on, ${me.name}`, { body: 'You will hear from us at 7 AM, starting on 1 January 2027.', icon: 'icon-192.png' }); }
+      try { await subscribe(); (await navigator.serviceWorker.ready).showNotification(`Reminders are on, ${me.name}`, { body: B.wait ? 'You will hear from us at 7 AM, starting on 1 January 2027.' : 'You will hear from us at 7 AM each day.', icon: 'icon-192.png' }); }
       catch { note('Could not turn on notifications. Please try again.', true); }
     }
     bell();
@@ -130,6 +133,6 @@
   const used = get('bible2027-used'); mode(!used); view();                // someone new most likely needs an account
   start().catch(() => view()).then(async () => {
     while (document.body.classList.contains('intro')) await new Promise(r => setTimeout(r, 300));
-    if (!me && !get('bible2027-later')) open();
+    if (!me && !B.wait && !get('bible2027-later')) open();      // before 1 January the page itself asks
   });
 })();
