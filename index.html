@@ -458,7 +458,7 @@ $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text()),t=clean(Array.isArray(a)?Object.fromEntries(a.map(k=>[k,true])):a.ticks);if(!Array.isArray(a)&&!a.ticks)throw 0;ticks={...t,...ticks};paint();save()}catch(_){say('That file is not a backup from this page.',true)}e.target.value=''};
 list();paint();const loaded=load();
 if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone&&small()){
-  $('rd-home').hidden=false;$('rd-homet').textContent=/iPhone|iPad/.test(navigator.userAgent)?'In Safari, tap Share, then Add to Home Screen. Open the app from its icon and do the next steps there.':'In your browser menu, tap Add to Home screen. Then open the app from its icon.';
+  $('rd-home').hidden=false;$('rd-homet').textContent=/iPhone|iPad/.test(navigator.userAgent)?'Tap Share, then Add to Home Screen. Open the app from its icon and do the next steps there.':'In Chrome, tap the three dots at the top right, then Install app or Add to Home screen. Then open the app from its icon.';
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('rd-homet').textContent='Opens like any other app, even offline.';$('rd-homeb').hidden=false;$('rd-homeb').onclick=async()=>{e.prompt();if((await e.userChoice).outcome==='accepted')$('rd-home').hidden=true}});
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(let i=0;i<66;i++)await fetch(`tamil/${i}.json`)}).catch(()=>{});
