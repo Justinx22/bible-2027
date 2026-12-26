@@ -1,0 +1,126 @@
+// Optional family sign-in: syncs ticks, sends reminders, says well done.
+(() => {
+  const C = window.BIBLE_CLOUD, B = window.__bible, $ = i => document.getElementById(i);
+  const DAY = 864e5, LIMIT = 30 * DAY, get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  /* ----- well done ----- */
+  const words = ['Well done', 'Beautiful work', 'You did it', 'Wonderful', 'Keep going'];
+  let hide = 0, me = null;
+  B.onRead = i => {
+    const n = B.count(), who = me ? ', ' + me.name : '';
+    const big = n === 365 ? 'You have read the whole Bible' + who + '!' : n % 100 === 0 || [7, 30, 50, 150, 182, 250].includes(n) ? `${n} days finished${who}!` : `${words[i % words.length]}${who}!`;
+    $('cheer-t').textContent = big; $('cheer-b').textContent = `Day ${i + 1} is done: ${B.label(i)}. ${n === 1 ? 'That is your first day.' : `${n} days finished so far.`}`;
+    $('cheer').classList.add('on'); clearTimeout(hide); hide = setTimeout(() => $('cheer').classList.remove('on'), 6000);
+  };
+  $('cheer').onclick = () => $('cheer').classList.remove('on');
+  if (!C || !window.supabase) return;
+
+  /* ----- account ----- */
+  const sb = window.supabase.createClient(C.url, C.key, { auth: { storageKey: 'bible2027-auth', persistSession: true, autoRefreshToken: true } });
+  const note = (t, bad) => { $('me-note').textContent = t; $('me-note').classList.toggle('bad', !!bad); };
+  document.querySelector('[data-v="mev"]').hidden = false;
+  let join = false, busy = false;
+  const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Join with a family code'; $('me-h').textContent = j ? 'Join the family' : 'Sign in'; $('me-pass').autocomplete = j ? 'new-password' : 'current-password'; $('me-name').required = $('me-code').required = j; note(''); };
+  $('me-swap').onclick = () => mode(!join);
+  const view = () => { $('me-out').hidden = !!me; $('me-in').hidden = !me; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-remind').checked = me.remind; } bell(); };
+
+  $('me-form').onsubmit = async e => {
+    e.preventDefault(); if (busy) return; busy = true; $('me-go').disabled = true; note(join ? 'Creating your account…' : 'Signing in…');
+    const email = $('me-mail').value.trim(), password = $('me-pass').value;
+    try {
+      if (join) {
+        const r = await fetch(C.url + '/functions/v1/join', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key }, body: JSON.stringify({ name: $('me-name').value, code: $('me-code').value, email, password }) });
+        const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error || 'Could not create the account. Please try again.');
+      }
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw new Error(/invalid/i.test(error.message) ? 'That email or password is not right.' : 'Could not sign in. Check your internet and try again.');
+      $('me-pass').value = ''; put('bible2027-used', Date.now()); note(''); await start();
+    } catch (x) { note(x.message === 'Failed to fetch' ? 'Could not reach the service. Check your internet.' : x.message, true); }
+    busy = false; $('me-go').disabled = false;
+  };
+  async function leave(msg) {
+    const s = await sub(); if (s) { try { await sb.rpc('drop_push', { p_endpoint: s.endpoint }); } catch {} await s.unsubscribe().catch(() => {}); }
+    const sent = !Object.keys(ops()).length || await flush();              // never throw away ticks that are not online yet
+    await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+    if (sent && get('bible2027-owner')) { put('bible2027-owner', null); put('bible2027-ops', null); put('bible2027-me', null); B.replace({}); }
+    me = null; view(); note(msg || '');
+  }
+  $('me-leave').onclick = async () => {
+    if (Object.keys(ops()).length && !await flush()) return note('Some ticks are not saved online yet. Connect to the internet first, then sign out.', true);
+    leave('You are signed out.');
+  };
+
+  /* ----- ticks: saved here first, then online ----- */
+  const ops = () => get('bible2027-ops') || {};
+  let flushing = null;
+  B.onTick = (day, at) => { if (!get('bible2027-owner')) return; put('bible2027-ops', { ...ops(), [day]: at || 0 }); flush(); };
+  const flush = () => flushing ||= (async () => {
+    try {
+      const uid = get('bible2027-owner');
+      for (let o = ops(); Object.keys(o).length; o = ops()) {
+        const add = Object.entries(o).filter(x => x[1]).map(([day, read_at]) => ({ user_id: uid, day, read_at })), del = Object.keys(o).filter(k => !o[k]);
+        if (add.length) { const { error } = await sb.from('ticks').upsert(add); if (error) throw error; }
+        if (del.length) { const { error } = await sb.from('ticks').delete().eq('user_id', uid).in('day', del); if (error) throw error; }
+        const now = ops(); for (const k in o) if (now[k] === o[k]) delete now[k]; put('bible2027-ops', now);
+      }
+      B.say('Saved to your account'); return true;
+    } catch { B.say('Saved on this phone. It will go to your account when you are online.'); return false; }
+    finally { flushing = null; }
+  })();
+  async function pull(uid) {
+    const owner = get('bible2027-owner');
+    if (!owner) put('bible2027-ops', { ...B.ticks(), ...ops() });        // first sign-in here: keep what this phone had
+    else if (owner !== uid) { put('bible2027-ops', null); B.replace({}); }
+    put('bible2027-owner', uid);
+    if (!await flush()) return;
+    const { data, error } = await sb.from('ticks').select('day,read_at');
+    if (!error && !Object.keys(ops()).length) B.replace(Object.fromEntries(data.map(r => [r.day, r.read_at])));
+  }
+
+  /* ----- notifications ----- */
+  const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const sub = async () => can ? (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() ?? null : null;
+  const key = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  async function subscribe() {
+    const reg = await navigator.serviceWorker.ready;
+    const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(C.vapid) }), j = s.toJSON();
+    const { error } = await sb.rpc('save_push', { p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }); if (error) throw error;
+  }
+  async function bell() {
+    const b = $('me-bell'), t = $('me-bellt'); if (!me) return;
+    if (!can) { b.hidden = true; t.textContent = ios ? 'To get notifications on iPhone, tap Share, choose Add to Home Screen, then open the app from that icon.' : 'This browser cannot show notifications.'; return; }
+    if (Notification.permission === 'denied') { b.hidden = true; t.textContent = 'Notifications are blocked. Allow them for this site in your phone settings.'; return; }
+    const on = Notification.permission === 'granted' && await sub(); b.hidden = !!on;
+    t.textContent = on ? 'Notifications are on for this phone.' : 'Notifications are off on this phone.';
+  }
+  $('me-bell').onclick = async () => {
+    if (await Notification.requestPermission() === 'granted') {
+      try { await subscribe(); (await navigator.serviceWorker.ready).showNotification(`Reminders are on, ${me.name}`, { body: 'You will hear from us at 7 AM, starting on 1 January 2027.', icon: 'icon-192.png' }); }
+      catch { note('Could not turn on notifications. Please try again.', true); }
+    }
+    bell();
+  };
+  $('me-remind').onchange = async e => {
+    const v = e.target.checked, { error } = await sb.from('profiles').update({ remind: v }).eq('id', me.id);
+    if (error) { e.target.checked = !v; note('That did not save. Check your internet.', true); } else { me.remind = v; put('bible2027-me', me); note(v ? 'Daily reminders are on.' : 'Daily reminders are off.'); }
+  };
+
+  /* ----- start ----- */
+  async function start() {
+    const { data: { session } } = await sb.auth.getSession(), used = get('bible2027-used'), owner = get('bible2027-owner');
+    if (session && used && Date.now() - used > LIMIT) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
+    if (!session) { if (owner && navigator.onLine) return leave('Please sign in again. Your ticks are safe in your account.'); me = owner ? get('bible2027-me') : null; return view(); }
+    put('bible2027-used', Date.now()); me = get('bible2027-me'); if (me?.id !== session.user.id) me = null; if (me) view();
+    const { data: ok, error } = await sb.rpc('touch', { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
+    if (error) return view();                                             // offline: carry on with what is on the phone
+    if (ok === false) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
+    const { data: p } = await sb.from('profiles').select('id,name,remind').single(); if (p) { me = p; put('bible2027-me', p); }
+    view(); await pull(session.user.id);
+    if (can && Notification.permission === 'granted') subscribe().then(bell).catch(() => {});
+  }
+  let last = Date.now();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 6e5) { last = Date.now(); start().catch(() => {}); } });
+  addEventListener('online', () => me && flush());
+  mode(false); view(); start().catch(() => view());
+})();
