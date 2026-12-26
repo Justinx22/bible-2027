@@ -150,11 +150,11 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
    <div id="ttext" lang="ta" tabindex="0"></div><p id="credit">Tamil Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and section headings are left out.</p></div>
  </section><div id="flip"></div></div></div>
 <dialog id="me-dlg" aria-labelledby="me-h">
-   <div id="me-out"><h2 id="me-h">Sign in</h2><p class="note">Your ticks stay the same on your phone and PC, and your phone gets daily reminders. Your name, email and ticks are stored in the family’s account service. Only you see your ticks in the app.</p>
-    <form id="me-form"><div id="me-join" hidden><label>Your name<input id="me-name" maxlength="40" autocomplete="given-name"></label><label>Family code<input id="me-code" autocomplete="off" autocapitalize="none"></label></div>
-     <label>Email<input id="me-mail" type="email" autocomplete="username" required></label><label>Password (8 letters or more)<input id="me-pass" type="password" minlength="8" maxlength="72" autocomplete="current-password" required></label>
+   <div id="me-out"><h2 id="me-h">Sign in</h2><p class="note">Your ticks stay the same on your phone and PC, and your phone gets daily reminders. Your name and ticks are stored in the family’s account service. The family organiser can see how far you have read.</p>
+    <form id="me-form"><div id="me-join" hidden><label>Your name<input id="me-name" maxlength="40" autocomplete="given-name"></label></div>
+     <label><span id="me-codet">Your 4-digit code</span><input id="me-code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" title="4 digits" autocomplete="off" required></label>
      <button class="go" id="me-go">Sign in</button></form></div>
-   <div id="me-in" hidden><h2 id="me-hello"></h2><p class="note">Your ticks are saved to your account. You stay signed in, unless you don’t open the app for 30 days.</p>
+   <div id="me-in" hidden><h2 id="me-hello"></h2><p class="note">Your code is <b id="me-as"></b>. Use it to sign in on another phone or PC. Keep it to yourself, because anyone who types it opens your ticks.</p><p class="note">Your ticks are saved to your account. You stay signed in, unless you don’t open the app for 30 days.</p>
     <p id="me-bellt" style="margin:0"></p><button class="go" id="me-bell">Turn on notifications</button>
     <label class="ck"><input type="checkbox" id="me-remind">Remind me at 7 AM, and at 8 PM if needed</label>
     <div class="nav"><button id="me-leave">Sign out</button></div></div>
@@ -396,4 +396,4 @@ list();paint();const loaded=load();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(let i=0;i<66;i++)await fetch(`tamil/${i}.json`)}).catch(()=>{});
 window.__bible={pc:false,loaded,ticks:()=>({...ticks}),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){ticks=clean(t);paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
 (document.fonts?.load?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('700 20px Alegreya','א')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>{textures();size();matchMedia('(prefers-reduced-motion:reduce)').matches?(tab('yearv'),end()):play()});
-}</script><script src="config.js?v=d653270f"></script><script src="supabase.js?v=d653270f"></script><script src="cloud.js?v=d653270f"></script></body></html>
+}</script><script src="config.js?v=8cff7024"></script><script src="supabase.js?v=8cff7024"></script><script src="cloud.js?v=8cff7024"></script></body></html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#1c318c">
+<title>Family dashboard, Bible in 2027</title><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Alegreya;font-weight:700;src:url(fonts/alegreya.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:400;src:url(fonts/sans-400.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fonts/sans-700.woff2)}
+:root{color-scheme:light;--paper:#fbfaf4;--ink:#1a1d33;--dim:#5a5f78;--line:#dcdacb;--blue:#1c318c;--red:#a81f2b;--gold:#e9b93c}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:18px/1.45 "Alegreya Sans","Noto Sans Tamil","Nirmala UI",sans-serif;-webkit-text-size-adjust:100%}
+h1,h2{font-family:Alegreya,"Nirmala UI",Georgia,serif;font-weight:700;line-height:1.15}
+header{background:var(--blue);color:#fff}header div,main{max-width:1180px;margin:auto;padding:20px max(20px,env(safe-area-inset-left))}
+header div{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}h1{font-size:28px;margin-right:auto}
+header a,header button{color:#fff;font:inherit;background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+form{display:grid;gap:12px;max-width:400px;margin:28px 0}label{display:grid;gap:4px}input{font:inherit;min-height:46px;padding:8px 12px;border:1px solid #8f8f88;border-radius:6px;background:#fff;color:var(--ink);width:100%}
+.go{font:inherit;font-weight:700;min-height:46px;background:var(--blue);color:#fff;border:0;border-radius:6px;cursor:pointer}.go:disabled{opacity:.6}
+#note{color:var(--red);font-weight:700;min-height:1.5em}
+#sum{font-size:22px;margin:8px 0 4px}#asof{color:var(--dim)}
+#key{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 20px;margin:18px 0 6px;color:var(--dim);font-size:16px}#key li{display:flex;align-items:center;gap:7px}
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));column-gap:44px}
+article{border-top:2px solid var(--ink);padding:18px 0 34px;min-width:0}article h2{font-size:26px;overflow-wrap:anywhere}
+.big{display:flex;align-items:baseline;gap:8px;margin:4px 0 8px}.big b{font:700 40px/1 Alegreya,Georgia,serif}.big span{color:var(--dim)}
+.bar{height:8px;border-radius:4px;background:#e6e4d6;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.cal{display:grid;grid-template-columns:2.1em repeat(31,minmax(0,1fr));gap:2px;margin:16px 0 14px;align-items:center}.cal span{grid-column:1;font-size:13px;line-height:1;color:var(--dim)}
+.c{display:block;aspect-ratio:1;border-radius:2px;background:#e6e4d6;min-width:0}.c.read{background:var(--blue)}.c.miss{background:none;box-shadow:inset 0 0 0 1.5px var(--red)}.c.now{outline:2px solid #b07d00;outline-offset:1px}
+#key .c{width:14px;height:14px;flex:none}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px}dt{color:var(--dim)}dd{margin:0;font-weight:700}
+#tip{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:#fff;font-size:15px;padding:5px 10px;border-radius:5px;white-space:nowrap}
+</style></head><body>
+<header><div><h1>Family dashboard</h1><a href="./">Open the Bible plan</a><button id="again" hidden>Refresh</button><button id="out" hidden>Lock</button></div></header>
+<main>
+ <form id="f" hidden><p>See how far everyone in the family has read. Enter the dashboard code to open it.</p><label>Dashboard code<input id="code" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><button class="go" id="go">Open dashboard</button></form>
+ <p id="note" role="status"></p>
+ <div id="d" hidden><p id="sum"></p><p id="asof"></p>
+  <ul id="key"><li><i class="c read"></i>Read</li><li><i class="c miss"></i>Missed</li><li><i class="c"></i>Still to come</li><li><i class="c now"></i>Today</li></ul>
+  <div id="people"></div></div>
+</main><div id="tip" hidden></div>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i),C=window.BIBLE_CLOUD,K='bible2027-dash',DAY=864e5,T0=Date.UTC(2027,0,1);
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ix=s=>Math.round((Date.parse(s+'T00:00:00Z')-T0)/DAY),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const mem=v=>{try{if(v===undefined)return localStorage.getItem(K);v===null?localStorage.removeItem(K):localStorage.setItem(K,v)}catch(e){return null}};
+const ago=t=>{const m=Math.max(0,(Date.now()-Date.parse(t))/6e4),f=(n,u)=>`${n} ${u}${n===1?'':'s'} ago`;return m<2?'Just now':m<60?f(Math.floor(m),'minute'):m<1440?f(Math.floor(m/60),'hour'):f(Math.floor(m/1440),'day')};
+const days=n=>`${n} day${n===1?'':'s'}`;
+function card(p){
+  const read=new Set(p.days.map(ix)),now=ix(p.today),a=el('article'),n=read.size;let miss=0,run=0;
+  for(let i=0;i<Math.min(now,365);i++)if(!read.has(i))miss++;
+  for(let i=read.has(now)?now:now-1;read.has(i);i--)run++;
+  a.append(el('h2','',p.name));
+  const b=el('p','big');b.append(el('b','',n),el('span','',`of 365 days read (${n&&n<4?'under 1':Math.floor(n/3.65)}%)`));
+  const bar=el('div','bar'),fill=el('i');fill.style.width=n/3.65+'%';bar.append(fill);a.append(b,bar);
+  const cal=el('div','cal');cal.setAttribute('role','img');cal.setAttribute('aria-label',`Calendar of 2027: ${days(n)} read, ${days(miss)} missed`);
+  for(let m=0;m<12;m++){const s=el('span','',M[m]);s.style.gridRow=m+1;cal.append(s)}
+  for(let i=0;i<365;i++){const d=new Date(T0+i*DAY),st=read.has(i)?'read':i<now?'miss':'',c=el('i','c '+st+(i===now?' now':''));
+    c.style.gridArea=`${d.getUTCMonth()+1}/${d.getUTCDate()+1}`;c.dataset.t=`${d.getUTCDate()} ${M[d.getUTCMonth()]}: ${st==='read'?'read':st?'missed':i===now?'not read yet':'still to come'}`;cal.append(c)}
+  a.append(cal);const dl=el('dl'),row=(k,v)=>dl.append(el('dt','',k),el('dd','',v));
+  if(now>=0&&now<365){row('Today',read.has(now)?'Read':'Not read yet');row('In a row',days(run));row('Missed',days(miss))}
+  row('Last opened',ago(p.seen));row('Phone reminders',!p.phone?'Not turned on':p.remind?'On':'Paused');a.append(dl);return a;
+}
+async function open(code){
+  $('note').textContent='';$('go').disabled=true;
+  try{
+    const r=await fetch(C.url+'/functions/v1/dashboard',{method:'POST',headers:{'Content-Type':'application/json',apikey:C.key},body:JSON.stringify({code})}),b=await r.json().catch(()=>({}));
+    if(!r.ok){if(r.status===403){mem(null);lock()}throw new Error(b.error||'Something went wrong. Please try again.')}
+    mem(code);const P=b.members,on=P.filter(p=>{const i=ix(p.today);return i>=0&&i<365}),done=on.filter(p=>p.days.includes(p.today)).length,to=P.length?-ix(P[0].today):0;
+    $('sum').textContent=!P.length?'Nobody has joined yet. People appear here once they create an account.':on.length?`${done} of ${on.length} ${on.length===1?'person has':'people have'} finished today’s reading.`:to>0?`${P.length} ${P.length===1?'person has':'people have'} joined. The plan starts in ${days(to)}, on 1 January.`:'The year is complete.';
+    $('asof').textContent='Updated at '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    $('key').hidden=!P.length;$('people').replaceChildren(...P.map(card));$('f').hidden=true;$('d').hidden=$('again').hidden=$('out').hidden=false;
+  }catch(e){$('note').textContent=e instanceof TypeError?'Could not reach the service. Check your internet.':e.message;if($('d').hidden)$('f').hidden=false}
+  $('go').disabled=false;
+}
+function lock(){$('d').hidden=$('again').hidden=$('out').hidden=true;$('people').replaceChildren();$('f').hidden=false;$('code').value=''}
+$('f').onsubmit=e=>{e.preventDefault();open($('code').value.trim())};$('again').onclick=()=>open(mem()||'');$('out').onclick=()=>{mem(null);lock()};
+$('people').onpointerover=$('people').onpointerdown=e=>{const t=e.target.dataset?.t,p=$('tip');p.hidden=!t;if(!t)return;p.textContent=t;const r=e.target.getBoundingClientRect(),w=p.offsetWidth;p.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';p.style.top=Math.max(6,r.top-38)+'px'};
+$('people').onpointerleave=()=>$('tip').hidden=true;addEventListener('scroll',()=>$('tip').hidden=true,{passive:true});
+mem()?open(mem()):$('f').hidden=false;
+}</script></body></html>

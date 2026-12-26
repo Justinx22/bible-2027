@@ -23,21 +23,19 @@
   $('me-close').onclick = () => { put('bible2027-later', 1); dlg.close(); };
   dlg.oncancel = () => put('bible2027-later', 1);
   let join = false, busy = false;
-  const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Create an account'; $('me-h').textContent = j ? 'Create your account' : 'Sign in'; $('me-pass').autocomplete = j ? 'new-password' : 'current-password'; $('me-name').required = $('me-code').required = j; note(''); };
+  const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Create an account'; $('me-h').textContent = j ? 'Create your account' : 'Sign in'; $('me-name').required = j; $('me-codet').textContent = j ? 'Pick a 4-digit code only you will use' : 'Your 4-digit code'; note(''); };
   $('me-swap').onclick = () => mode(!join);
-  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-remind').checked = me.remind; } bell(); };
+  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-as').textContent = me.code || ''; $('me-remind').checked = me.remind; } bell(); };
 
   $('me-form').onsubmit = async e => {
     e.preventDefault(); if (busy) return; busy = true; $('me-go').disabled = true; note(join ? 'Creating your account…' : 'Signing in…');
-    const email = $('me-mail').value.trim(), password = $('me-pass').value;
     try {
-      if (join) {
-        const r = await fetch(C.url + '/functions/v1/join', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key }, body: JSON.stringify({ name: $('me-name').value, code: $('me-code').value, email, password }) });
-        const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error || 'Could not create the account. Please try again.');
-      }
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw new Error(/invalid/i.test(error.message) ? 'That email or password is not right.' : 'Could not sign in. Check your internet and try again.');
-      $('me-pass').value = ''; put('bible2027-used', Date.now()); note(''); await start();
+      // the 4-digit code gives a one-time pass, which becomes this device's sign-in
+      const r = await fetch(C.url + '/functions/v1/join', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.key }, body: JSON.stringify({ create: join, name: join ? $('me-name').value : '', code: $('me-code').value.trim() }) });
+      const b = await r.json().catch(() => ({})); if (!r.ok) throw new Error(b.error || 'Could not sign in. Please try again.');
+      const { error } = await sb.auth.verifyOtp({ token_hash: b.token_hash, type: 'magiclink' });
+      if (error) throw new Error('Could not sign in. Check your internet and try again.');
+      $('me-code').value = ''; put('bible2027-used', Date.now()); note(''); await start();
     } catch (x) { note(x.message === 'Failed to fetch' ? 'Could not reach the service. Check your internet.' : x.message, true); }
     busy = false; $('me-go').disabled = false;
   };
@@ -94,7 +92,7 @@
   }
   async function bell() {
     const b = $('me-bell'), t = $('me-bellt'); if (!me) return;
-    if (B.pc) { b.hidden = true; t.textContent = 'Notifications come to your phone. Sign in there with the same email and turn them on.'; return; }
+    if (B.pc) { b.hidden = true; t.textContent = 'Notifications come to your phone. Sign in there with the same code and turn them on.'; return; }
     if (!can) { b.hidden = true; t.textContent = ios ? 'To get notifications on iPhone, tap Share, choose Add to Home Screen, then open the app from that icon.' : 'This browser cannot show notifications.'; return; }
     if (Notification.permission === 'denied') { b.hidden = true; t.textContent = 'Notifications are blocked. Allow them for this site in your phone settings.'; return; }
     const on = Notification.permission === 'granted' && await sub(); b.hidden = !!on;
@@ -122,7 +120,7 @@
     const { data: ok, error } = await sb.rpc('touch', { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
     if (error) return view();                                             // offline: carry on with what is on the phone
     if (ok === false) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
-    const { data: p } = await sb.from('profiles').select('id,name,remind').single(); if (p) { me = p; put('bible2027-me', p); }
+    const { data: p } = await sb.from('profiles').select('id,name,remind,code').single(); if (p) { me = p; put('bible2027-me', p); }
     view(); await pull(session.user.id);
     if (!B.pc && can && Notification.permission === 'granted') subscribe().then(bell).catch(() => {});
   }
