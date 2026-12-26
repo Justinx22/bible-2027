@@ -110,13 +110,14 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
 #sheet.ta .m span{font:7.1pt/1.18 "Noto Serif Tamil","Nirmala UI",serif}
 #sheet.ta .m .x span{font-size:5.9pt;line-height:1.14}
 #sheet footer{grid-column:1/-1;font-size:8pt}}
-#mev{overflow-y:auto}#mev form,#me-in{display:grid;gap:12px;max-width:420px;margin-top:12px}#mev label{display:grid;gap:4px}#me-join{display:grid;gap:12px}#mev [hidden],#tabs [hidden]{display:none}
-#mev input:not([type=checkbox]){font:inherit;font-size:17px;min-height:44px;padding:8px 12px;border:1px solid #b9b8ae;border-radius:6px;background:#fff;color:var(--ink);width:100%}
-#mev label.ck{display:flex;align-items:center;gap:10px;min-height:44px}#mev .ck input{width:22px;height:22px;accent-color:#1c318c}
-#mev .go{background:var(--blue);color:#fff;border:0;border-radius:6px;min-height:46px;padding:8px 18px;font-weight:700}#me-note{min-height:1.5em;margin:10px 0;color:var(--dim)}#me-note.bad{color:var(--red);font-weight:700}
+#me-dlg{margin:auto;border:0;border-radius:10px;background:var(--paper);color:var(--ink);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:24px;box-shadow:0 20px 60px #0009}#me-dlg::backdrop{background:#070b20cc}#me-dlg h2{margin:0 0 6px}#me-acts{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}#me-open{background:var(--blue);color:#fff;border:0;border-radius:6px;min-height:44px;padding:6px 16px;font-weight:700;font-size:17px}
+.top{flex-wrap:wrap;align-items:center}.top h1{margin-right:auto}#me-dlg form,#me-in{display:grid;gap:12px;max-width:420px;margin-top:12px}#me-dlg label{display:grid;gap:4px}#me-join{display:grid;gap:12px}#me-dlg [hidden],#me-open[hidden]{display:none}
+#me-dlg input:not([type=checkbox]){font:inherit;font-size:17px;min-height:44px;padding:8px 12px;border:1px solid #b9b8ae;border-radius:6px;background:#fff;color:var(--ink);width:100%}
+#me-dlg label.ck{display:flex;align-items:center;gap:10px;min-height:44px}#me-dlg .ck input{width:22px;height:22px;accent-color:#1c318c}
+#me-dlg .go{background:var(--blue);color:#fff;border:0;border-radius:6px;min-height:46px;padding:8px 18px;font-weight:700}#me-note{min-height:1.5em;margin:10px 0;color:var(--dim)}#me-note.bad{color:var(--red);font-weight:700}
 #cheer{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));z-index:9;width:min(440px,calc(100vw - 32px));transform:translate(-50%,160%);visibility:hidden;background:var(--gold);color:#2b1d00;padding:16px 20px;border-radius:10px;box-shadow:0 10px 30px #0007;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),visibility .45s;cursor:pointer}#cheer.on{transform:translate(-50%,0);visibility:visible}
 #cheer strong{display:block;font:700 24px/1.15 Alegreya,Georgia,serif;margin-bottom:4px}
-@media(max-width:860px){#mev{overflow:visible}.tabs button{padding-inline:11px}}@media(prefers-reduced-motion:reduce){#cheer{transition:none}}
+@media(max-width:860px){.top .link{font-size:15px}}@media(prefers-reduced-motion:reduce){#cheer{transition:none}}
 </style></head><body class="intro">
 <div id="sheet" aria-hidden="true"></div>
 <div id="scene" aria-hidden="true"><div id="cam">
@@ -134,12 +135,12 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
  <div id="glow"></div>
 </div></div>
 <div id="app"><div id="spread">
- <main class="page" id="L"><div class="top"><h1>Bible in 2027</h1><button class="link" id="again">Replay opening</button></div>
+ <main class="page" id="L"><div class="top"><h1>Bible in 2027</h1><button class="link" id="again">Replay opening</button><button id="me-open" hidden>Sign in</button></div>
   <p id="when" aria-live="polite"></p><div id="read"></div>
   <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><p id="msg"></p></div>
   <div class="nav"><button id="prev">Previous day</button><button id="next">Next day</button><button id="todo">First unread day</button></div>
   <div class="bar"><i id="fill"></i></div><p id="stat"></p><p id="save" role="status">Loading your progress…</p></main>
- <section class="page" id="R"><div class="tabs" id="tabs"><button data-v="yearv">Year</button><button data-v="monthv">Months</button><button data-v="bookv">Books</button><button data-v="tamilv" lang="ta">தமிழ்</button><button data-v="mev" hidden>Me</button></div>
+ <section class="page" id="R"><div class="tabs" id="tabs"><button data-v="yearv">Year</button><button data-v="monthv">Months</button><button data-v="bookv">Books</button><button data-v="tamilv" lang="ta">தமிழ்</button></div>
   <div class="view on" id="yearv"><h2>The year at a glance</h2><ul class="key" id="key"></ul><div id="year"></div></div>
   <div class="view" id="monthv"><h2>Month by month</h2><div class="months" id="months"></div><ul id="list"></ul>
    <div class="nav" style="padding-top:12px"><button id="pen">Print full list</button><button id="pta">Print in <span lang="ta">தமிழ்</span></button></div></div>
@@ -147,17 +148,19 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
    <div class="nav" style="padding-top:12px"><button id="backup">Back up progress</button><button id="restore">Restore</button><input type="file" id="file" accept=".json" hidden aria-label="Backup file"></div></div>
   <div class="view" id="tamilv"><h2 id="thead" lang="ta">தமிழ் வேதாகமம்</h2><div id="tools"><button id="tday">Day’s reading</button><select id="tb" aria-label="Book"></select><select id="tc" aria-label="Chapter"></select><button id="tm" aria-label="Smaller text">A−</button><button id="tp" aria-label="Larger text">A+</button></div>
    <div id="ttext" lang="ta" tabindex="0"></div><p id="credit">Tamil Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and section headings are left out.</p></div>
-  <div class="view" id="mev">
-   <div id="me-out"><h2 id="me-h">Sign in</h2><p class="note">Sign in to keep your ticks safe online and get daily reminders. Your name, email and ticks are stored in the family’s account service. Only you see your ticks in the app.</p>
+ </section><div id="flip"></div></div></div>
+<dialog id="me-dlg" aria-labelledby="me-h">
+   <div id="me-out"><h2 id="me-h">Sign in</h2><p class="note">Your ticks stay the same on your phone and PC, and your phone gets daily reminders. Your name, email and ticks are stored in the family’s account service. Only you see your ticks in the app.</p>
     <form id="me-form"><div id="me-join" hidden><label>Your name<input id="me-name" maxlength="40" autocomplete="given-name"></label><label>Family code<input id="me-code" autocomplete="off" autocapitalize="none"></label></div>
      <label>Email<input id="me-mail" type="email" autocomplete="username" required></label><label>Password (8 letters or more)<input id="me-pass" type="password" minlength="8" maxlength="72" autocomplete="current-password" required></label>
-     <button class="go" id="me-go">Sign in</button></form><button class="link" id="me-swap">Join with a family code</button></div>
+     <button class="go" id="me-go">Sign in</button></form></div>
    <div id="me-in" hidden><h2 id="me-hello"></h2><p class="note">Your ticks are saved to your account. You stay signed in, unless you don’t open the app for 30 days.</p>
     <p id="me-bellt" style="margin:0"></p><button class="go" id="me-bell">Turn on notifications</button>
     <label class="ck"><input type="checkbox" id="me-remind">Remind me at 7 AM, and at 8 PM if needed</label>
     <div class="nav"><button id="me-leave">Sign out</button></div></div>
-   <p id="me-note" role="status"></p></div>
- </section><div id="flip"></div></div></div>
+   <p id="me-note" role="status"></p>
+   <div id="me-acts"><button class="link" id="me-swap">Create an account</button><button class="link" id="me-close">Not now</button></div>
+</dialog>
 <div id="cheer" role="status"><strong id="cheer-t"></strong><span id="cheer-b"></span></div>
 <canvas id="fx"></canvas>
 <div id="hint"><button id="skip">Skip</button></div>
@@ -389,8 +392,8 @@ $('list').onchange=e=>mark(+e.target.closest('li').dataset.i,e.target.checked);
 $('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state())],{type:'application/json'}));a.download='bible-2027-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);say('Backup saved to your downloads')};
 $('restore').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const a=JSON.parse(await f.text()),t=clean(Array.isArray(a)?Object.fromEntries(a.map(k=>[k,true])):a.ticks);if(!Array.isArray(a)&&!a.ticks)throw 0;ticks={...t,...ticks};paint();save()}catch(_){say('That file is not a backup from this page.',true)}e.target.value=''};
-list();paint();load();
+list();paint();const loaded=load();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(let i=0;i<66;i++)await fetch(`tamil/${i}.json`)}).catch(()=>{});
-window.__bible={ticks:()=>({...ticks}),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){ticks=clean(t);paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
+window.__bible={pc:false,loaded,ticks:()=>({...ticks}),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){ticks=clean(t);paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
 (document.fonts?.load?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('700 20px Alegreya','א')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>{textures();size();matchMedia('(prefers-reduced-motion:reduce)').matches?(tab('yearv'),end()):play()});
-}</script><script src="config.js"></script><script src="supabase.js"></script><script src="cloud.js"></script></body></html>
+}</script><script src="config.js?v=d653270f"></script><script src="supabase.js?v=d653270f"></script><script src="cloud.js?v=d653270f"></script></body></html>

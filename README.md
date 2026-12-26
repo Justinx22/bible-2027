@@ -4,7 +4,7 @@ Read the whole Bible in 2027 in mixed order: 1,189 chapters over 365 days, with 
 
 **On a phone:** open the site, then use *Add to Home Screen* (Safari: Share button; Chrome: menu).
 
-Without signing in, progress stays only in your browser. Family members can sign in (**Me**) to save their ticks online and get reminders at 7 AM and 8 PM; that stores their name, email, ticks and notification address in the family's Supabase project.
+Without signing in, progress stays only in your browser. Family members can sign in (**Sign in** at the top) to save their ticks online and get reminders at 7 AM and 8 PM; that stores their name, email, ticks and notification address in the family's Supabase project.
 
 ## Credits
 

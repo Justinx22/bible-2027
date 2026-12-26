@@ -18,11 +18,14 @@
   /* ----- account ----- */
   const sb = window.supabase.createClient(C.url, C.key, { auth: { storageKey: 'bible2027-auth', persistSession: true, autoRefreshToken: true } });
   const note = (t, bad) => { $('me-note').textContent = t; $('me-note').classList.toggle('bad', !!bad); };
-  document.querySelector('[data-v="mev"]').hidden = false;
+  const dlg = $('me-dlg'), open = () => { if (!dlg.open) dlg.showModal(); };
+  $('me-open').hidden = false; $('me-open').onclick = open;
+  $('me-close').onclick = () => { put('bible2027-later', 1); dlg.close(); };
+  dlg.oncancel = () => put('bible2027-later', 1);
   let join = false, busy = false;
-  const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Join with a family code'; $('me-h').textContent = j ? 'Join the family' : 'Sign in'; $('me-pass').autocomplete = j ? 'new-password' : 'current-password'; $('me-name').required = $('me-code').required = j; note(''); };
+  const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Create an account'; $('me-h').textContent = j ? 'Create your account' : 'Sign in'; $('me-pass').autocomplete = j ? 'new-password' : 'current-password'; $('me-name').required = $('me-code').required = j; note(''); };
   $('me-swap').onclick = () => mode(!join);
-  const view = () => { $('me-out').hidden = !!me; $('me-in').hidden = !me; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-remind').checked = me.remind; } bell(); };
+  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-remind').checked = me.remind; } bell(); };
 
   $('me-form').onsubmit = async e => {
     e.preventDefault(); if (busy) return; busy = true; $('me-go').disabled = true; note(join ? 'Creating your account…' : 'Signing in…');
@@ -42,8 +45,9 @@
     const s = await sub(); if (s) { try { await sb.rpc('drop_push', { p_endpoint: s.endpoint }); } catch {} await s.unsubscribe().catch(() => {}); }
     const sent = !Object.keys(ops()).length || await flush();              // never throw away ticks that are not online yet
     await sb.auth.signOut({ scope: 'local' }).catch(() => {});
-    if (sent && get('bible2027-owner')) { put('bible2027-owner', null); put('bible2027-ops', null); put('bible2027-me', null); B.replace({}); }
-    me = null; view(); note(msg || '');
+    if (sent && !B.pc && get('bible2027-owner')) {      // the PC copy keeps its own progress.json
+      put('bible2027-owner', null); put('bible2027-ops', null); B.replace({}); }
+    put('bible2027-me', null); me = null; mode(false); view(); note(msg || ''); if (msg) open();
   }
   $('me-leave').onclick = async () => {
     if (Object.keys(ops()).length && !await flush()) return note('Some ticks are not saved online yet. Connect to the internet first, then sign out.', true);
@@ -55,6 +59,7 @@
   let flushing = null;
   B.onTick = (day, at) => { if (!get('bible2027-owner')) return; put('bible2027-ops', { ...ops(), [day]: at || 0 }); flush(); };
   const flush = () => flushing ||= (async () => {
+    await null;                                                           // so `flushing` is set before it can be cleared
     try {
       const uid = get('bible2027-owner');
       for (let o = ops(); Object.keys(o).length; o = ops()) {
@@ -64,7 +69,7 @@
         const now = ops(); for (const k in o) if (now[k] === o[k]) delete now[k]; put('bible2027-ops', now);
       }
       B.say('Saved to your account'); return true;
-    } catch { B.say('Saved on this phone. It will go to your account when you are online.'); return false; }
+    } catch { B.say('Saved on this device. It will go to your account when you are online.'); return false; }
     finally { flushing = null; }
   })();
   async function pull(uid) {
@@ -89,6 +94,7 @@
   }
   async function bell() {
     const b = $('me-bell'), t = $('me-bellt'); if (!me) return;
+    if (B.pc) { b.hidden = true; t.textContent = 'Notifications come to your phone. Sign in there with the same email and turn them on.'; return; }
     if (!can) { b.hidden = true; t.textContent = ios ? 'To get notifications on iPhone, tap Share, choose Add to Home Screen, then open the app from that icon.' : 'This browser cannot show notifications.'; return; }
     if (Notification.permission === 'denied') { b.hidden = true; t.textContent = 'Notifications are blocked. Allow them for this site in your phone settings.'; return; }
     const on = Notification.permission === 'granted' && await sub(); b.hidden = !!on;
@@ -108,19 +114,24 @@
 
   /* ----- start ----- */
   async function start() {
+    await B.loaded;
     const { data: { session } } = await sb.auth.getSession(), used = get('bible2027-used'), owner = get('bible2027-owner');
     if (session && used && Date.now() - used > LIMIT) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
-    if (!session) { if (owner && navigator.onLine) return leave('Please sign in again. Your ticks are safe in your account.'); me = owner ? get('bible2027-me') : null; return view(); }
+    if (!session) { if (owner && navigator.onLine && get('bible2027-me')) return leave('Please sign in again. Your ticks are safe in your account.'); me = owner ? get('bible2027-me') : null; return view(); }
     put('bible2027-used', Date.now()); me = get('bible2027-me'); if (me?.id !== session.user.id) me = null; if (me) view();
     const { data: ok, error } = await sb.rpc('touch', { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
     if (error) return view();                                             // offline: carry on with what is on the phone
     if (ok === false) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
     const { data: p } = await sb.from('profiles').select('id,name,remind').single(); if (p) { me = p; put('bible2027-me', p); }
     view(); await pull(session.user.id);
-    if (can && Notification.permission === 'granted') subscribe().then(bell).catch(() => {});
+    if (!B.pc && can && Notification.permission === 'granted') subscribe().then(bell).catch(() => {});
   }
   let last = Date.now();
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 6e5) { last = Date.now(); start().catch(() => {}); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 3e4) { last = Date.now(); start().catch(() => {}); } });
   addEventListener('online', () => me && flush());
-  mode(false); view(); start().catch(() => view());
+  const used = get('bible2027-used'); mode(!used); view();                // someone new most likely needs an account
+  start().catch(() => view()).then(async () => {
+    while (document.body.classList.contains('intro')) await new Promise(r => setTimeout(r, 300));
+    if (!me && !get('bible2027-later')) open();
+  });
 })();
