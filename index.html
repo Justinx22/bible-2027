@@ -95,7 +95,23 @@ h2{font-size:28px}
 @media(max-width:860px){body{overflow:auto}#app{position:relative;inset:auto;display:block;padding:18px}#spread{display:block;width:auto;height:auto}.page{overflow:visible}#R{padding-top:24px}#L,#R{background:var(--paper)}#mid{padding-block:18px}#flip{display:none}.tabs{margin-top:-24px}
 :root{--W:92vw;--H:64vw}#year{max-height:none;grid-template-columns:18px repeat(12,minmax(0,1fr));grid-template-rows:none}#year span{grid-area:1/calc(var(--m) + 1);text-align:center;font-size:13px}#year span b{display:none}#year button{grid-area:calc(var(--d) + 1)/calc(var(--m) + 1);height:22px}#ttext{overflow:visible}#list,#books{overflow:visible;padding:0}body.intro{overflow:hidden}.months{grid-template-columns:repeat(4,1fr)}}
 @media(max-height:680px) and (min-width:861px){#tick{width:96px;height:96px;font-size:15px}#mid{min-height:100px}#read a{font-size:32px}#read p{margin-bottom:6px}}
+#sheet{display:none}
+@page{size:A4;margin:9mm 10mm}
+@media print{
+html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!important}body>#sheet{display:block!important}
+#sheet{color:#000;font:8.6pt/1.2 "Alegreya Sans","Noto Serif Tamil","Nirmala UI",sans-serif}
+#sheet section{break-after:page;break-inside:avoid;height:276mm;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr auto;gap:3mm 5mm}#sheet section:last-child{break-after:auto}
+#sheet header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1.5pt solid #000;padding-bottom:1.5mm}#sheet h1{font-size:18pt}#sheet header span{font-size:10pt}
+#sheet h2{font-size:14pt;margin:0 0 1mm}
+#sheet .m{display:grid;grid-template-rows:8mm repeat(31,7.8mm);overflow:hidden}
+#sheet .m div{display:grid;grid-template-columns:3.4mm 10.5mm minmax(0,1fr);gap:1.4mm;align-items:center;border-bottom:.4pt solid #999}
+#sheet .m i{width:3.2mm;height:3.2mm;border:.8pt solid #000;font:700 8pt/3mm sans-serif;text-align:center}
+#sheet .m b{font-weight:400;white-space:nowrap}#sheet .m .sun b{font-weight:700}
+#sheet.ta .m span{font:7.1pt/1.18 "Noto Serif Tamil","Nirmala UI",serif}
+#sheet.ta .m .x span{font-size:5.9pt;line-height:1.14}
+#sheet footer{grid-column:1/-1;font-size:8pt}}
 </style></head><body class="intro">
+<div id="sheet" aria-hidden="true"></div>
 <div id="scene" aria-hidden="true"><div id="cam">
  <div id="spine"></div>
  <div class="half" id="back"><div class="board" style="transform:translateZ(-1px)"></div></div>
@@ -118,7 +134,8 @@ h2{font-size:28px}
   <div class="bar"><i id="fill"></i></div><p id="stat"></p><p id="save" role="status">Loading your progress…</p></main>
  <section class="page" id="R"><div class="tabs" id="tabs"><button data-v="yearv">Year</button><button data-v="monthv">Months</button><button data-v="bookv">Books</button><button data-v="tamilv" lang="ta">தமிழ்</button></div>
   <div class="view on" id="yearv"><h2>The year at a glance</h2><ul class="key" id="key"></ul><div id="year"></div></div>
-  <div class="view" id="monthv"><h2>Month by month</h2><div class="months" id="months"></div><ul id="list"></ul></div>
+  <div class="view" id="monthv"><h2>Month by month</h2><div class="months" id="months"></div><ul id="list"></ul>
+   <div class="nav" style="padding-top:12px"><button id="pen">Print full list</button><button id="pta">Print in <span lang="ta">தமிழ்</span></button></div></div>
   <div class="view" id="bookv"><h2>All 66 books</h2><p class="note">Books run in mixed order, each from its first chapter to its last. Psalms and Proverbs are shuffled through the year.</p><div id="books"></div>
    <div class="nav" style="padding-top:12px"><button id="backup">Back up progress</button><button id="restore">Restore</button><input type="file" id="file" accept=".json" hidden aria-label="Backup file"></div></div>
   <div class="view" id="tamilv"><h2 id="thead" lang="ta">தமிழ் வேதாகமம்</h2><div id="tools"><button id="tday">Day’s reading</button><select id="tb" aria-label="Book"></select><select id="tc" aria-label="Chapter"></select><button id="tm" aria-label="Smaller text">A−</button><button id="tp" aria-label="Larger text">A+</button></div>
@@ -144,7 +161,7 @@ let sel=clamp(todayIx()),mon=date(sel).getMonth(),ticks={},ready=false;
 /* ---------- Tamil reader ---------- */
 const tamil={data:null,busy:null,size:18,day:true,b:0,c:1,at:-1};
 const tamilSize=()=>$('ttext').style.setProperty('--ts',tamil.size+'px');
-const TN=["ஆதியாகமம்", "யாத்திராகமம்", "லேவியராகமம்", "எண்ணாகமம்", "உபாகமம்", "யோசுவா", "நியாயாதிபதிகள்", "ரூத்", "1 சாமுவேல்", "2 சாமுவேல்", "1 இராஜாக்கள்", "2 இராஜாக்கள்", "1 நாளாகமம்", "2 நாளாகமம்", "எஸ்றா", "நெகேமியா", "எஸ்தர்", "யோபு", "சங்கீதங்கள்", "நீதிமொழிகள்", "பிரசங்கி", "உன்னதப்பாட்டு", "ஏசாயா", "எரேமியா", "புலம்பல்கள்", "எசேக்கியேல்", "தானியேல்", "ஓசியா", "யோவேல்", "ஆமோஸ்", "ஒபதியா", "யோனா", "மீகா", "நாகூம்", "ஆபகூக்", "செப்பனியா", "ஆகாய்", "சகரியா", "மல்கியா", "மத்தேயு", "மாற்கு", "லூக்கா", "யோவான்", "அப்போஸ்தலருடைய நடபடிகள்", "ரோமர்", "1 கொரிந்தியர்", "2 கொரிந்தியர்", "கலாத்தியர்", "எபேசியர்", "பிலிப்பியர்", "கொலோசெயர்", "1 தெசலோனிக்கேயர்", "2 தெசலோனிக்கேயர்", "1 தீமோத்தேயு", "2 தீமோத்தேயு", "தீத்து", "பிலேமோன்", "எபிரெயர்", "யாக்கோபு", "1 பேதுரு", "2 பேதுரு", "1 யோவான்", "2 யோவான்", "3 யோவான்", "யூதா", "வெளிப்படுத்தின விசேஷம்"];let turn=0;
+let turn=0;
 async function tamilLoad(){tamil.data=TN.map(n=>({n}));$('tb').innerHTML=TN.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}
 const tamilNeed=bs=>Promise.all([...new Set(bs)].map(async b=>{const B=tamil.data[b];if(!B.c){const r=await fetch(`tamil/${b}.json`);if(!r.ok)throw 0;B.c=await r.json()}}));
 async function tamilShow(jump){
@@ -320,6 +337,15 @@ function go(i){
   const step=n=>{const q=Math.min(1,(n-t0)/720);l.set(dir>0?q:1-q,2,22);if(q>=1)return after();fr=requestAnimationFrame(step)};
   l.set(dir>0?0:1,2);fr=requestAnimationFrame(step);
 }
+/* ---------- printed list: four A4 pages, three months each ---------- */
+const TN=["ஆதியாகமம்", "யாத்திராகமம்", "லேவியராகமம்", "எண்ணாகமம்", "உபாகமம்", "யோசுவா", "நியாயாதிபதிகள்", "ரூத்", "1 சாமுவேல்", "2 சாமுவேல்", "1 இராஜாக்கள்", "2 இராஜாக்கள்", "1 நாளாகமம்", "2 நாளாகமம்", "எஸ்றா", "நெகேமியா", "எஸ்தர்", "யோபு", "சங்கீதங்கள்", "நீதிமொழிகள்", "பிரசங்கி", "உன்னதப்பாட்டு", "ஏசாயா", "எரேமியா", "புலம்பல்கள்", "எசேக்கியேல்", "தானியேல்", "ஓசியா", "யோவேல்", "ஆமோஸ்", "ஒபதியா", "யோனா", "மீகா", "நாகூம்", "ஆபகூக்", "செப்பனியா", "ஆகாய்", "சகரியா", "மல்கியா", "மத்தேயு", "மாற்கு", "லூக்கா", "யோவான்", "அப்போஸ்தலருடைய நடபடிகள்", "ரோமர்", "1 கொரிந்தியர்", "2 கொரிந்தியர்", "கலாத்தியர்", "எபேசியர்", "பிலிப்பியர்", "கொலோசெயர்", "1 தெசலோனிக்கேயர்", "2 தெசலோனிக்கேயர்", "1 தீமோத்தேயு", "2 தீமோத்தேயு", "தீத்து", "பிலேமோன்", "எபிரெயர்", "யாக்கோபு", "1 பேதுரு", "2 பேதுரு", "1 யோவான்", "2 யோவான்", "3 யோவான்", "யூதா", "வெளிப்படுத்தின விசேஷம்"];
+function sheet(ta){
+  const nm=([b,x,y])=>ta?((b==='Psalms'?'சங்கீதம்':TN[names.indexOf(b)])+' '+(P.books[b]===1?'':x===y?x:x+'–'+y)).trim():ref([b,x,y]),s=$('sheet');s.className=ta?'ta':'';s.lang=ta?'ta':'en';
+  s.innerHTML=[0,3,6,9].map((q,n)=>`<section><header><h1>Bible in 2027</h1><span>Page ${n+1} of 4</span></header>${[q,q+1,q+2].map(m=>`<div class="m"><h2>${M[m]}</h2>${P.days.map(([r],i)=>date(i).getMonth()!==m?'':`<div class="${date(i).getDay()?'':'sun '}${r.length>2?'x':''}"><i>${ticks[id(i)]?'✓':''}</i><b>${fmt(i,{weekday:'short'})} ${date(i).getDate()}</b><span>${r.map(nm).join(', ')}</span></div>`).join('')}</div>`).join('')}<footer>1,189 chapters in 365 days. Tick each box when you finish the day’s reading.</footer></section>`).join('');
+}
+async function print1(ta){sheet(ta);try{await Promise.all(['400 12px "Alegreya Sans"','700 12px "Alegreya Sans"','700 12px Alegreya'].map(f=>document.fonts.load(f)).concat(ta?document.fonts.load('400 12px "Noto Serif Tamil"','தமிழ்'):[]))}catch(e){}window.print()}
+$('pen').onclick=()=>print1(false);$('pta').onclick=()=>print1(true);
+addEventListener('beforeprint',()=>{if(!$('sheet').innerHTML)sheet(false)});
 function burst(el){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   el.animate([{transform:'scale(1.7) rotate(-14deg)',opacity:.2},{transform:'scale(.92)',opacity:1,offset:.55},{transform:'scale(1)'}],{duration:420,easing:'cubic-bezier(.3,0,.2,1)'});
