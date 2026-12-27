@@ -27,7 +27,58 @@
   let join = false, busy = false, ready = false;
   const mode = j => { join = j; $('me-join').hidden = !j; $('me-go').textContent = j ? 'Create account' : 'Sign in'; $('me-swap').textContent = j ? 'I already have an account' : 'Create an account'; $('me-h').textContent = j ? 'Create your account' : 'Sign in'; $('me-name').required = j; $('me-mail').value ||= get('bible2027-mail') || ''; $('me-codet').textContent = j ? 'Pick a 4-digit code only you will use' : 'Your 4-digit code'; note(''); };
   $('me-swap').onclick = () => mode(!join);
-  const view = () => { $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now'; $('me-open').textContent = me ? me.name : 'Sign in'; if (me) { $('me-hello').textContent = `Hello, ${me.name}`; $('me-as').textContent = me.email || ''; $('me-pin').textContent = me.code || ''; $('me-remind').checked = me.remind; } $('rd-me').hidden = false; $('rd-met').textContent = me ? `Signed in as ${me.name}` : used0 ? 'Sign in to your account' : 'Create your account'; $('rd-meb').textContent = me ? 'View' : 'Start'; if (ready) B.trial(me?.trial); bell(); };
+  // fields follow the account until someone starts typing in them
+  const fill = (id, v) => { const e = $(id); if (e.value === (e.dataset.was || '')) { e.value = v; e.dataset.was = v; } };
+  const view = () => {
+    $('me-out').hidden = $('me-swap').hidden = !!me; $('me-in').hidden = !me; $('me-close').textContent = me ? 'Close' : 'Not now';
+    dlg.setAttribute('aria-labelledby', me ? 'me-hello' : 'me-h');
+    const o = $('me-open'); o.classList.toggle('on', !!me); o.textContent = me ? '' : 'Sign in';
+    if (me) {
+      const a = document.createElement('span'), n = document.createElement('span'); a.className = 'av'; a.innerHTML = B.face(me.avatar); n.className = 'nm'; n.textContent = me.name; o.append(a, n);
+      $('p-pic').innerHTML = B.face(me.avatar); $('p-add').textContent = /^data:/.test(me.avatar) ? 'Change your photo' : 'Add your photo';
+      for (const b of $('p-faces').children) b.setAttribute('aria-pressed', b.dataset.a === me.avatar);
+      fill('p-name', me.name); fill('p-mail', me.email || '');
+      $('me-hello').textContent = `Hello, ${me.name}`; $('me-as').textContent = me.email || ''; $('me-pin').textContent = me.code || ''; $('me-remind').checked = me.remind;
+    } else for (const id of ['p-name', 'p-mail']) { $(id).value = ''; $(id).dataset.was = ''; }
+    $('rd-me').hidden = false; $('rd-met').textContent = me ? `Signed in as ${me.name}` : used0 ? 'Sign in to your account' : 'Create your account'; $('rd-meb').textContent = me ? 'View' : 'Start';
+    if (ready) B.trial(me?.trial); bell();
+  };
+
+  /* ----- profile: name, email, picture ----- */
+  const change = async (v, done) => {
+    const id = me.id, { error } = await sb.from('profiles').update(v).eq('id', id);
+    if (error) return note(error.code === '23505' ? 'Someone else is already using this email.' : error.code === '23514' ? 'Please check that and try again.' : 'That did not save. Check your internet.', true), false;
+    if (me?.id !== id) return false;
+    me = { ...me, ...v }; put('bible2027-me', me); view(); note(done); return true;
+  };
+  $('p-faces').innerHTML = Object.entries(B.FACES).map(([k, f]) => `<button type="button" data-a="${k}" aria-label="${f[0]}" title="${f[0]}"><span class="av">${B.face(k)}</span></button>`).join('');
+  $('p-faces').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.a !== me.avatar) change({ avatar: b.dataset.a }, 'Your picture is saved.'); };
+  $('p-add').onclick = () => $('p-file').click();
+  $('p-file').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const u = URL.createObjectURL(f), im = new Image(); $('p-add').disabled = true; note('Saving your photo…');
+    try {
+      im.src = u; await im.decode();
+      // the middle square, made small on this device before it is sent
+      const c = document.createElement('canvas'), x = c.getContext('2d'), w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h); c.width = c.height = 256;
+      x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 256); x.imageSmoothingQuality = 'high'; x.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, 256, 256);
+      let q = .85, d; do { d = c.toDataURL('image/jpeg', q); q -= .15; } while (d.length > 60000 && q > .1);
+      await change({ avatar: d }, 'Your photo is saved.');
+    } catch { note('That photo could not be opened. Please choose another one, such as a JPG or PNG.', true); }
+    URL.revokeObjectURL(u); $('p-add').disabled = false;
+  };
+  $('p-form').onsubmit = async e => {
+    e.preventDefault(); const name = $('p-name').value.trim(), email = $('p-mail').value.trim().toLowerCase(), v = {};
+    if (!name) return note('Please enter your name.', true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return note('Please enter a valid email.', true);
+    if (name !== me.name) v.name = name; if (email !== me.email) v.email = email;
+    if (!Object.keys(v).length) return note('Nothing to change.');
+    $('p-save').disabled = true; note('Saving…');
+    if (await change(v, v.email ? `Saved. From now on, sign in with ${email} and your code.` : 'Your name is saved.')) {
+      $('p-name').value = $('p-name').dataset.was = name; $('p-mail').value = $('p-mail').dataset.was = email; if (v.email) put('bible2027-mail', email);
+    }
+    $('p-save').disabled = false;
+  };
 
   $('me-form').onsubmit = async e => {
     e.preventDefault(); if (busy) return; busy = true; $('me-go').disabled = true; note(join ? 'Creating your account…' : 'Signing in…');
@@ -135,7 +186,7 @@
     const { data: ok, error } = await sb.rpc('touch', { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
     if (error) return view();                                             // offline: carry on with what is on the phone
     if (ok === false) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
-    const { data: p } = await sb.from('profiles').select('id,name,remind,email,code,trial,plan').single(); if (p) { me = p; put('bible2027-me', p); if (!await sendPlan()) B.plan(p.plan); }
+    const { data: p } = await sb.from('profiles').select('id,name,remind,email,code,trial,plan,avatar').single(); if (p) { me = p; put('bible2027-me', p); if (!await sendPlan()) B.plan(p.plan); }
     view(); await pull(session.user.id);
     if (!B.pc && can && Notification.permission === 'granted') subscribe().then(bell).catch(() => {});
   }
