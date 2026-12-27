@@ -57,9 +57,9 @@
   /* ----- ticks: saved here first, then online ----- */
   const ops = () => get('bible2027-ops') || {};
   let flushing = null;
-  // a key is the day, with "order:" in front for the Genesis to Revelation plan
-  const key2 = (plan, day) => plan === 'order' ? 'order:' + day : day, flat = b => Object.fromEntries(['mixed', 'order'].flatMap(p => Object.entries(b[p]).map(([d, at]) => [key2(p, d), at])));
-  const row = k => k.startsWith('order:') ? { plan: 'order', day: k.slice(6) } : { plan: 'mixed', day: k };
+  // a key is the day, with "order:" or "chrono:" in front for the other two plans
+  const PK = ['mixed', 'order', 'chrono'], key2 = (plan, day) => plan === 'mixed' ? day : plan + ':' + day, flat = b => Object.fromEntries(PK.flatMap(p => Object.entries(b[p] || {}).map(([d, at]) => [key2(p, d), at])));
+  const row = k => k.includes(':') ? { plan: k.split(':')[0], day: k.split(':')[1] } : { plan: 'mixed', day: k };
   B.onTick = (day, at, plan) => { if (!get('bible2027-owner')) return; put('bible2027-ops', { ...ops(), [key2(plan, day)]: at || 0 }); flush(); };
   const flush = () => flushing ||= (async () => {
     await null;                                                           // so `flushing` is set before it can be cleared
@@ -68,7 +68,7 @@
       for (let o = ops(); Object.keys(o).length; o = ops()) {
         const add = Object.entries(o).filter(x => x[1]).map(([k, read_at]) => ({ user_id: uid, ...row(k), read_at })), del = Object.keys(o).filter(k => !o[k]);
         if (add.length) { const { error } = await sb.from('ticks').upsert(add); if (error) throw error; }
-        for (const p of ['mixed', 'order']) { const days = del.map(row).filter(x => x.plan === p).map(x => x.day); if (days.length) { const { error } = await sb.from('ticks').delete().eq('user_id', uid).eq('plan', p).in('day', days); if (error) throw error; } }
+        for (const p of PK) { const days = del.map(row).filter(x => x.plan === p).map(x => x.day); if (days.length) { const { error } = await sb.from('ticks').delete().eq('user_id', uid).eq('plan', p).in('day', days); if (error) throw error; } }
         const now = ops(); for (const k in o) if (now[k] === o[k]) delete now[k]; put('bible2027-ops', now);
       }
       B.say('Saved to your account'); return true;
@@ -81,8 +81,9 @@
     else if (owner !== uid) { put('bible2027-ops', null); B.replace({}); }
     put('bible2027-owner', uid);
     if (!await flush()) return;
-    const { data, error } = await sb.from('ticks').select('day,read_at,plan').limit(1000);
-    if (!error && !Object.keys(ops()).length) { const b = { mixed: {}, order: {} }; for (const r of data) b[r.plan][r.day] = r.read_at; B.replace(b); }
+    let data = [], error = null;                                               // one plan at a time: three full years are more than one page of rows
+    for (const p of PK) { const r = await sb.from('ticks').select('day,read_at,plan').eq('plan', p); if (r.error) { error = r.error; break; } data = data.concat(r.data); }
+    if (!error && !Object.keys(ops()).length) { const b = Object.fromEntries(PK.map(p => [p, {}])); for (const r of data) b[r.plan][r.day] = r.read_at; B.replace(b); }
   }
 
   /* ----- reading order: the last choice on any device wins ----- */
