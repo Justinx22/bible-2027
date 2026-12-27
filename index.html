@@ -65,7 +65,7 @@ h1,h2,h3,#read{font-family:Alegreya,Georgia,serif;margin:0;line-height:1.08}
 #tick:hover{filter:brightness(1.1)}#tick:active{transform:scale(.95)}
 #tick[aria-pressed=true]{background:radial-gradient(circle at 36% 30%,#ffe08a,#e2ab2d 52%,#a87614);color:#2b1d00}
 #tick:disabled{opacity:.55}
-#mid p{margin:0;color:var(--dim)}#mid strong{display:block;color:var(--ink);font-size:20px}
+#side{flex:1;min-width:0}#side .nav{margin-top:10px}#mid p{margin:0;color:var(--dim)}#mid strong{display:block;color:var(--ink);font-size:20px}
 .nav{display:flex;flex-wrap:wrap;gap:8px}
 .nav:not(:has(>:not([hidden]))){display:none}
 .nav button{border:1px solid #b9b8ae;background:none;border-radius:6px;min-height:44px;padding:6px 14px}.nav button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
@@ -105,7 +105,7 @@ h2{font-size:28px}
 #guide ol{list-style:none;counter-reset:s;padding:0;margin:18px 0 0}#guide ol li{counter-increment:s;position:relative;padding:0 0 14px 50px}#guide ol li::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2b1d00;font-weight:700}#guide ol h3{margin:0 0 2px;padding-top:4px}#guide ul{padding-left:20px}#guide .nav{margin:16px 0 8px}
 #ttext .fin{font:700 18px "Alegreya Sans",sans-serif;background:var(--red);color:#fff;border:0;border-radius:6px;min-height:50px;width:100%;margin:22px 0 12px}#ttext .fin.on{background:var(--gold);color:#2b1d00}
 /* story mode */
-#spread{justify-self:stretch}#read button[data-m]{font-family:"Alegreya Sans",sans-serif}.tools #m-c{flex:0 0 84px;width:84px}
+@media(max-width:860px){#spread{justify-self:stretch}}#read button[data-m]{font-family:"Alegreya Sans",sans-serif}.tools #m-c{flex:0 0 84px;width:84px}
 #st-go{display:flex;align-items:center;gap:14px;width:100%;flex:none;margin:0 0 6px;padding:10px 16px;min-height:62px;border:0;border-radius:8px;background:var(--blue);color:#fff;text-align:left;line-height:1.25}#st-go:hover{background:#25409f}#st-go b{display:block;font-size:19px}#st-go svg{width:30px;height:30px;flex:none;fill:#f6cd5b}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}.seg{display:flex;gap:3px;padding:3px;border-radius:8px;background:#e7e5d7;flex:none}.seg button{flex:1;border:0;background:none;border-radius:6px;min-height:40px;padding:4px 10px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--paper);color:var(--blue);font-weight:700;box-shadow:0 1px 3px #0003}.lang button{min-width:52px}
 #live .pl{margin-top:14px}#sub{margin-bottom:14px}#sub .pl{display:none}
@@ -159,7 +159,7 @@ body:not(.wait){padding-bottom:calc(66px + env(safe-area-inset-bottom))}body:not
 .tabs button[aria-pressed=true]{color:var(--blue);font-weight:700;box-shadow:inset 0 3px var(--blue)}
 .intro .tabs{visibility:hidden}
 #year{max-height:none;grid-template-columns:18px repeat(12,minmax(0,1fr));grid-template-rows:none}#year span{grid-area:1/calc(var(--m) + 1);text-align:center;font-size:13px}#year span b{display:none}#year button{grid-area:calc(var(--d) + 1)/calc(var(--m) + 1);height:19px}
-#ttext,#guide{overflow:visible;padding-right:0}#ttext h3{scroll-margin-top:76px}.tools{position:sticky;top:0;background:var(--paper);padding:8px 0;margin:4px 0 8px;z-index:2;flex-wrap:nowrap}.tools select,.tools button{padding:4px 7px}.tools select{flex:1 1 0;width:0}.tools select+select{flex:0 0 58px}.tools button{flex:none}#read strong{font-size:27px}#read a,#read button{min-width:62px;padding:4px 10px}#read span{gap:6px}#list,#books,#st-list,#m-text,#badges{overflow:visible;padding:0}#badges{grid-template-columns:1fr 1fr}#badges li:last-child:nth-child(odd){grid-column:1/-1}#sub .pl{display:flex;margin-bottom:8px}.pl button{flex:auto;padding:4px 6px}#m-day{margin:0 -20px;padding:0 20px 8px}.vs,.why{scroll-margin-top:66px}.months{grid-template-columns:repeat(6,1fr)}
+#ttext,#guide{overflow:visible;padding-right:0}#ttext h3{scroll-margin-top:76px}.tools{position:sticky;top:0;background:var(--paper);padding:8px 0;margin:4px 0 8px;z-index:2;flex-wrap:nowrap}.tools select,.tools button{padding:4px 7px}.tools select{flex:1 1 0;width:0}.tools select+select{flex:0 0 58px}.tools button{flex:none}#read strong{font-size:27px}#read strong{flex:1 0 100%}#read a,#read button{flex:1;padding:4px 10px}#read span{gap:8px;width:100%}#list,#books,#st-list,#m-text,#badges{overflow:visible;padding:0}#badges{grid-template-columns:1fr 1fr}#badges li:last-child:nth-child(odd){grid-column:1/-1}#sub .pl{display:flex;margin-bottom:8px}.pl button{flex:auto;padding:4px 6px}#m-day{flex-wrap:wrap;overflow:visible}#m-day span{width:100%}.vs,.why{scroll-margin-top:66px}.months{grid-template-columns:repeat(6,1fr)}
 .wait #L{padding-bottom:26px}.wait #head{background:none}.wait #soon{overflow:visible}#cd{justify-content:space-between}#soon h2{margin-top:14px}.wait #R{padding-top:26px}}
 @media(max-height:720px) and (min-width:861px){#tick{width:92px;height:92px;font-size:15px}#mid{min-height:98px}#read strong{font-size:28px}#read p{padding:5px 0}#cd b{font-size:50px}#cd-l{margin-top:12px}#soon h2{padding-top:12px}#ready li{padding:7px 0}#week button{min-height:50px}}
 #sheet{display:none}
@@ -208,8 +208,7 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
    <div id="week"></div></div>
   <p id="trial"><b>Trial access.</b> Try everything. Your practice ticks are cleared on 1 January, when Day 1 begins.</p>
   <div id="live"><div class="seg pl" role="group" aria-label="Reading order"><button data-p="mixed">Mixed</button><button data-p="order">Bible order</button><button data-p="chrono">Chronological</button></div><p id="when" aria-live="polite"></p><div id="read"></div>
-   <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><p id="msg"></p></div>
-   <div class="nav"><button id="now" hidden>Back to today</button><button id="todo" hidden></button></div>
+   <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><div id="side"><p id="msg"></p><div class="nav"><button id="now" hidden>Back to today</button><button id="todo" hidden></button></div></div></div>
    <div class="bar"><i id="fill"></i></div><p id="stat"></p><div id="extras"><button class="factb"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="22" height="26" rx="4" fill="#7a2f3b" transform="rotate(-10 16 22)"/><rect x="13" y="6" width="22" height="26" rx="4" fill="#1c318c" transform="rotate(8 24 19)"/><path d="M24 10l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#fff6de"/></svg><span><b>Did you know?</b><span>Tap for a crazy Bible fact</span></span></button><button id="nextb" hidden></button></div><p id="save" role="status">Loading your progress…</p></div>
   <div id="soon"><p id="cd-l">Your Bible opens in</p><div id="cd" role="timer" aria-label="Countdown to 1 January 2027"><span><b id="cd-d">0</b><i>days</i></span><span><b id="cd-h">0</b><i>hours</i></span><span><b id="cd-m">0</b><i>minutes</i></span><span><b id="cd-s">0</b><i>seconds</i></span></div>
    <p id="cd-at">It opens by itself on Friday 1 January at 12:00 AM. Want to try it now? Create your account and everything opens.</p>
@@ -235,7 +234,7 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
    <div id="ttext" lang="ta" tabindex="0"></div><p id="credit" class="cr">Tamil Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and section headings are left out.</p></div>
   <div class="view" id="guidev"><div id="guide"><h2>How to use this Bible</h2>
    <p class="lead">You will read the whole Bible in 2027, a little each day. It takes about 11 minutes a day, and the app keeps count for you.</p>
-   <h3>Three ways to use it</h3><ul><li><b>Story</b> tells the whole Bible in 41 picture stories, in English and Tamil.</li><li><b>Three reading orders</b>, above the day’s reading: <b>Mixed</b> gives variety, <b>Bible order</b> goes from Genesis to Revelation, and <b>Chronological</b> follows the order things happened. Each keeps its own ticks.</li><li><b>Meaning</b> explains a chapter. Tap a verse to see what it means and which other verses connect to it.</li></ul>
+   <h3>What you can do here</h3><ul><li><b>Story</b> tells the whole Bible in 41 picture stories, in English and Tamil.</li><li><b>Three reading orders</b>, above the day’s reading: <b>Mixed</b> gives variety, <b>Bible order</b> goes from Genesis to Revelation, and <b>Chronological</b> follows the order things happened. Each keeps its own ticks.</li><li><b>Meaning</b> explains a chapter. Tap a verse to see what it means and which other verses connect to it.</li><li><b>Did you know?</b>, on the first page, shows a crazy Bible fact each time you tap it.</li></ul>
    <ol><li><h3>Open today’s reading</h3><p>From 1 January, the first page always shows the chapters for that day. There is nothing to look up.</p></li>
    <li><h3>Choose your language</h3><p><b>NIV</b> opens the chapter in English on Bible Gateway, so it needs internet. <b lang="ta">தமிழ்</b> opens the Tamil Bible inside the app, and <b>Meaning</b> opens the chapter with its explanation. On a phone it works offline once the app has finished its first download.</p></li>
    <li><h3>Press the red seal</h3><p>When you finish, press <b>Mark as read</b>. The seal turns gold and your day is saved. Press it again if you made a mistake.</p></li>
@@ -561,7 +560,7 @@ $('m-b').innerHTML=names.map((_,i)=>`<option value="${i}"></option>`).join('');
 function meanDay(){                              // shortcuts to the chapters of the chosen day
   $('m-day').innerHTML=`<span>${sel===todayIx()?mt('day'):mn.ta?sd(sel):sd(sel)+' reading'}</span>`+P.days[sel][0].flatMap(([b,x,y])=>Array.from({length:y-x+1},(_,k)=>[names.indexOf(b),x+k])).map(([b,c])=>`<button data-b="${b}" data-c="${c}" aria-pressed="${b===mn.b&&c===mn.c}">${cname(b,c)}</button>`).join('');
 }
-function meanGo(b,c,v=0,keep){if(keep)mn.back.push([mn.b,mn.c,mn.v]);else if(keep!==null)mn.back=[];Object.assign(mn,{b,c,v});meanShow(true)}
+function meanGo(b,c,v=0,keep){if(keep)mn.back.push([mn.b,mn.c,mn.v]);else if(keep!==null)mn.back=[];Object.assign(mn,{b,c,v,own:true});meanShow(true)}
 async function meanShow(jump){
   if(!$('meanv').classList.contains('on'))return;const me=++mn.seq,box=$('m-text');
   $('m-b').querySelectorAll('option').forEach((o,i)=>o.textContent=bname(i));$('m-b').value=mn.b;$('m-b').lang=mn.ta?'ta':'en';
@@ -759,7 +758,7 @@ function burst(el){
 }
 let last='yearv';
 const home=()=>tab(locked()?'guidev':small()?'today':'yearv');
-function tab(v){if(small()&&!locked()&&document.body.dataset.v!==v)scrollTo(0,0);document.body.dataset.v=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));const y=/^(year|month|book|badge)v$/.test(v);$('sub').hidden=!y;if(y)last=v;for(const b of $('tabs').children)if(b.dataset.v==='plan')b.setAttribute('aria-pressed',y);for(const b of $('segs').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(v==='tamilv')tamilShow();if(v==='storyv')storyList();if(v==='meanv')meanShow()}
+function tab(v){if(small()&&!locked()&&document.body.dataset.v!==v)scrollTo(0,0);document.body.dataset.v=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id===v));const y=/^(year|month|book|badge)v$/.test(v);$('sub').hidden=!y;if(y)last=v;for(const b of $('tabs').children)if(b.dataset.v==='plan')b.setAttribute('aria-pressed',y);for(const b of $('segs').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(v==='tamilv')tamilShow();if(v==='storyv')storyList();if(v==='meanv'){if(!mn.own){const[b,c]=P.days[sel][0][0];mn.b=names.indexOf(b);mn.c=c}meanShow()}}
 $('read').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.m){const[n,x]=P.days[sel][0][+b.dataset.m];tab('meanv');meanGo(names.indexOf(n),x)}else if(b){tamil.day=true;tab('tamilv');tamilShow(+b.dataset.k)}};
 $('tday').onclick=()=>{tamil.day=true;tamilShow()};
 $('tb').onchange=e=>{tamil.day=false;tamil.b=+e.target.value;tamil.c=1;tamilShow()};
