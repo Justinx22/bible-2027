@@ -481,7 +481,7 @@ async function meanShow(jump){
   const key=[mn.b,mn.c,mn.ta]+'';
   if(mn.at!==key){
     if(!box.children.length)box.textContent=mt('load');let T,N,A;
-    try{[T,N]=await Promise.all([words(mn.b),getJson(`mean/${mn.b}.json`)]);if(mn.ta)A=await getJson(`mean-ta/${mn.b}.json`).catch(()=>null)}catch(e){if(me!==mn.seq)return;mn.at='';box.textContent=__bible.pc?'The text could not be loaded. Close the small window called Bible 2027, then double-click start.bat again.':'This book is not on your phone yet. Connect to the internet and try again.';return}
+    try{[T,N]=await Promise.all([words(mn.b),getJson(`mean/${mn.b}.json`)]);if(mn.ta)A=await getJson(`mean-ta/${mn.b}.json`)}catch(e){if(me!==mn.seq)return;mn.at='';box.textContent=__bible.pc?'The text could not be loaded. Close the small window called Bible 2027, then double-click start.bat again.':'This book is not on your phone yet. Connect to the internet and try again.';return}
     if(me!==mn.seq)return;mn.at=key;box.replaceChildren();
     const V=T[mn.c-1],notes=(A||N.n)[mn.c]||[],wide=A?notes:notes.filter(n=>n[1]-n[0]+1>=V.length*.4).slice(0,2);mn.notes=A?notes:notes.filter(n=>!wide.includes(n));mn.x=N.x[mn.c]||{};
     const h=el('h3','',cname(mn.b,mn.c));h.lang=mn.ta?'ta':'en';box.append(h);
