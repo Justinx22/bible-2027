@@ -12,6 +12,7 @@ Without signing in, progress stays only in your browser. Family members can sign
 
 - Tamil text (`tamil/`): Tamil Indian Revised Version, © 2017, 2019 Bridge Connectivity Solutions, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), from [eBible.org](https://ebible.org/details.php?id=tam2017). Converted to JSON; footnotes, introductions and section headings left out. The converted text is under the same licence.
 - Explanations (`mean/`, field `n`): adapted from the [Tyndale Open Study Notes](https://tyndaleopenresources.com/), © Tyndale House Publishers, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Shortened and converted to JSON; the notes on Jude were written for this app. The adapted notes are under the same licence.
+- Tamil explanations (`mean-ta/`): written for this app by Claude, an AI. CC BY-SA 4.0.
 - Verse connections (`mean/`, field `x`): Treasury of Scripture Knowledge, public domain.
 - English text (`en/`): [Berean Standard Bible](https://berean.bible/), public domain.
 - Fonts: Alegreya, Alegreya Sans and Noto Serif Tamil, SIL Open Font License.

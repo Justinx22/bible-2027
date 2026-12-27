@@ -1,11 +1,11 @@
 // Keeps the page, fonts and Tamil text on the device so it opens offline.
-const SHELL='bible-shell-4395154d',TEXT='bible-tamil-1';
+const SHELL='bible-shell-030be35f',TEXT='bible-tamil-1';
 const FILES=['./','manifest.webmanifest','icon-192.png','config.js?v=3dcf994e','supabase.js?v=3dcf994e','cloud.js?v=3dcf994e','fonts/alegreya.woff2','fonts/sans-400.woff2','fonts/sans-700.woff2','fonts/tamil.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('bible-')&&n!==SHELL&&n!==TEXT).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
-  const text=/\/(tamil|en|mean)\//.test(u.pathname);
+  const text=/\/(tamil|en|mean|mean-ta)\//.test(u.pathname);
   e.respondWith((async()=>{
     const c=await caches.open(text?TEXT:SHELL);
     // The page itself is refreshed when online; everything else comes from the device first.

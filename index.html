@@ -113,7 +113,7 @@ h2{font-size:28px}
 .tales button{border:0;background:none;padding:0;text-align:left;display:grid;align-content:start;line-height:1.25;content-visibility:auto;contain-intrinsic-size:auto 170px}.th{display:block;aspect-ratio:4/3;border-radius:8px;overflow:hidden;margin-bottom:6px;position:relative}.th svg{display:block;width:100%;height:100%}.tales button:hover .th{outline:3px solid var(--gold)}.tales b:lang(ta){font-size:15px;line-height:1.5}.tales small{color:var(--dim);font-size:14.500px}.seen .th::after{content:"✓";position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2b1d00;font-weight:700;display:grid;place-items:center}
 #m-day{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding-bottom:8px;flex:none}#m-day span{color:var(--dim);font-size:15px;white-space:nowrap}#m-day>*{flex:none}#m-day button{border:1px solid #b9b8ae;background:none;border-radius:22px;min-height:40px;padding:4px 14px;white-space:nowrap}#m-day button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #m-text{flex:1;overflow-y:auto;scrollbar-width:thin;padding-right:10px}#m-text h3{font-size:26px;color:var(--blue);margin:2px 0 8px}#m-text h4{margin:0 0 4px;font-size:16px;color:var(--red)}#m-text h4~h4{margin-top:14px}.about{background:#eef0f8;border-radius:8px;padding:12px 14px;margin-bottom:10px}.about p,.why p{margin:0 0 8px}.about p:last-child{margin:0}.about span,.why p span{display:block;margin-top:6px}
-.vs{display:block;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:6px 8px;margin:0;font-size:18.500px;line-height:1.5}.vs:hover{background:#f1eedf}.vs sup{font:700 .68em "Alegreya Sans",sans-serif;color:var(--red);margin-right:.45em}.vs.has sup{background:var(--gold);color:#2b1d00;border-radius:8px;padding:1px 6px}.vs[aria-expanded=true]{background:#f8e9bd}#m-text :lang(ta){font-family:"Noto Serif Tamil","Nirmala UI",serif;line-height:1.75}.vs:lang(ta){font-size:17px}.ttl{color:var(--dim);margin:4px 8px;font-style:italic}
+.vs{display:block;width:100%;text-align:left;border:0;background:none;border-radius:6px;padding:6px 8px;margin:0;font-size:18.500px;line-height:1.5}.vs:hover{background:#f1eedf}.vs sup{font:700 .68em "Alegreya Sans",sans-serif;color:var(--red);margin-right:.45em}.vs.has sup{background:var(--gold);color:#2b1d00;border-radius:8px;padding:1px 6px}.vs[aria-expanded=true]{background:#f8e9bd}#m-text :lang(ta),#m-h:lang(ta){font-family:"Noto Serif Tamil","Nirmala UI",serif;line-height:1.75}#m-text p:lang(ta){font-size:16px}#m-h:lang(ta){font-size:25px;line-height:1.3}.vs:lang(ta){font-size:17px}.ttl{color:var(--dim);margin:4px 8px;font-style:italic}
 .why{margin:2px 0 12px;padding:12px 14px;border-radius:8px;background:#eef0f8}.cx{display:block;width:100%;text-align:left;border:0;border-top:1px solid #cfd4e8;background:none;padding:9px 0;line-height:1.4}.cx b{display:block;color:var(--blue);text-decoration:underline;text-underline-offset:3px}.cx:hover b{color:var(--red)}
 #m-text .fin{font-weight:700;background:var(--blue);color:#fff;border:0;border-radius:6px;min-height:50px;width:100%;margin:18px 0 12px}
 #story{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0d1230;color:#fff;overflow:hidden}#story::backdrop{background:#0d1230}
@@ -198,11 +198,11 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
    <div class="nav"><button id="now" hidden>Back to today</button><button id="todo" hidden></button></div>
    <div class="bar"><i id="fill"></i></div><p id="stat"></p><p id="save" role="status">Loading your progress…</p></div>
   <div id="soon"><p id="cd-l">Your Bible opens in</p><div id="cd" role="timer" aria-label="Countdown to 1 January 2027"><span><b id="cd-d">0</b><i>days</i></span><span><b id="cd-h">0</b><i>hours</i></span><span><b id="cd-m">0</b><i>minutes</i></span><span><b id="cd-s">0</b><i>seconds</i></span></div>
-   <p id="cd-at">It opens by itself on Friday 1 January at 12:00 AM.</p>
+   <p id="cd-at">It opens by itself on Friday 1 January at 12:00 AM. Want to try it now? Create your account and everything opens.</p>
    <h2>Get ready</h2><ul id="ready">
     <li id="rd-home" hidden><div><strong>Add this app to your home screen</strong><span id="rd-homet"></span></div><button id="rd-homeb" hidden>Add</button></li>
     <li id="rd-ph" hidden><div><strong>Open it on your phone too</strong><span>Go to justinx22.github.io/bible-2027 on your phone.</span></div></li>
-    <li id="rd-me" hidden><div><strong id="rd-met">Create your account</strong><span id="rd-mes">Keeps your progress safe and the same on phone and PC.</span></div><button id="rd-meb">Start</button></li>
+    <li id="rd-me" hidden><div><strong id="rd-met">Create your account</strong><span id="rd-mes">Opens the app for you now, and keeps your progress the same on phone and PC.</span></div><button id="rd-meb">Start</button></li>
     <li id="rd-bell" hidden><div><strong id="rd-bellt">Turn on reminders</strong><span id="rd-bells">Your reading at 7 AM, and a nudge at 8 PM if you forget.</span></div><button id="rd-bellb">Turn on</button></li></ul></div></main>
  <section class="page" id="R"><div class="tabs" id="tabs"><button data-v="today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.6 6.4 4.2 3 4.6v14c3.4-.4 6.5 0 9 1.9 2.5-1.9 5.6-2.3 9-1.9v-14c-3.4-.4-6.5 0-9 1.9zv14"/></svg>Today</button><button data-v="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v4H4zM10 4h4v4h-4zM16 4h4v4h-4zM4 10h4v4H4zM10 10h4v4h-4zM16 10h4v4h-4zM4 16h4v4H4zM10 16h4v4h-4zM16 16h4v4h-4z"/></svg>Plan</button><button data-v="storyv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 5h17v14h-17zM10 9v6l5-3z"/></svg>Story</button><button data-v="meanv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6.500 6.500 0 0 0-3.500 12c.6.5.9 1.200.9 2h5.200c0-.8.3-1.500.9-2A6.500 6.500 0 0 0 12 3zM9.800 20.500h4.400"/></svg>Meaning</button><button data-v="tamilv" lang="ta"><b class="gl" aria-hidden="true">அ</b>தமிழ்</button><button data-v="guidev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.300 9.500c.2-1.700 1.300-2.500 2.800-2.500s2.700 1 2.700 2.400c0 2-2.700 2.200-2.700 4.300M12.100 16.700v.4"/></svg>Guide</button></div>
   <div id="sub"><div class="seg pl" role="group" aria-label="Reading order"><button data-p="mixed">Mixed order</button><button data-p="order">Genesis to Revelation</button></div><div class="seg" id="segs" role="group" aria-label="Show the plan by"><button data-v="yearv">Year</button><button data-v="monthv">Months</button><button data-v="bookv">Books</button></div></div>
@@ -213,9 +213,9 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
    <div class="nav" style="padding-top:12px"><button id="backup">Back up progress</button><button id="restore">Restore</button><input type="file" id="file" accept=".json" hidden aria-label="Backup file"></div></div>
   <div class="view" id="storyv"><div class="hd"><h2>The Bible story</h2><div class="seg lang"><button id="st-en">EN</button><button id="st-ta" lang="ta">தமிழ்</button></div></div><p class="note">The whole Bible in 41 picture stories, from the first day to the new creation. <span id="st-n"></span>.</p>
    <button id="st-go"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l12.500-7.500z"/></svg><span><b id="st-got"></b><span id="st-gos"></span></span></button><div id="st-list"></div></div>
-  <div class="view" id="meanv"><div class="hd"><h2>Meaning</h2><div class="seg lang"><button id="m-en">EN</button><button id="m-ta" lang="ta">தமிழ்</button></div></div>
+  <div class="view" id="meanv"><div class="hd"><h2 id="m-h">Meaning</h2><div class="seg lang"><button id="m-en">EN</button><button id="m-ta" lang="ta">தமிழ்</button></div></div>
    <div class="tools"><button id="m-back" hidden>Back</button><select id="m-b" aria-label="Book"></select><select id="m-c" aria-label="Chapter"></select></div><div id="m-day"></div>
-   <div id="m-text" tabindex="0"></div><p class="cr">Explanations are in English, adapted from the Tyndale Open Study Notes © Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. English text: Berean Standard Bible, public domain. Connections: Treasury of Scripture Knowledge.</p></div>
+   <div id="m-text" tabindex="0"></div><p class="cr">The Tamil explanations were written for this app by Claude, an AI. The English ones are adapted from the Tyndale Open Study Notes © Tyndale House Publishers, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. English text: Berean Standard Bible, public domain. Connections: Treasury of Scripture Knowledge.</p></div>
   <div class="view" id="tamilv"><h2 id="thead" lang="ta">தமிழ் வேதாகமம்</h2><div id="tools" class="tools"><button id="tday">Day’s reading</button><select id="tb" aria-label="Book"></select><select id="tc" aria-label="Chapter"></select><button id="tm" aria-label="Smaller text">A−</button><button id="tp" aria-label="Larger text">A+</button></div>
    <div id="ttext" lang="ta" tabindex="0"></div><p id="credit" class="cr">Tamil Indian Revised Version © 2017, 2019 Bridge Connectivity Solutions, CC BY-SA 4.0, from eBible.org. Footnotes and section headings are left out.</p></div>
   <div class="view" id="guidev"><div id="guide"><h2>How to use this Bible</h2>
@@ -465,30 +465,32 @@ const bname=b=>mn.ta?(names[b]==='Psalms'?'சங்கீதம்':TN[b]):name
 const cname=(b,c)=>P.books[names[b]]===1?bname(b):`${bname(b)} ${c}`;
 const find=r=>{const m=/^(.+?) (\d+)(?::(\d+))?/.exec(r)||/^(.+)$/.exec(r),b=names.indexOf(m[1]==='Psalm'?'Psalms':m[1]);return P.books[m[1]]===1&&m[2]&&!m[3]?{b,c:1,v:+m[2]}:{b:Math.max(0,b),c:+(m[2]||1),v:+(m[3]||0)}};
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!==undefined)n.textContent=x;return n};
-const vrange=(a,b)=>a===b?`Verse ${a}`:`Verses ${a}–${b}`;
+const vrange=(a,b)=>mn.ta?(a===b?`வசனம் ${a}`:`வசனங்கள் ${a}–${b}`):a===b?`Verse ${a}`:`Verses ${a}–${b}`;
+const MT={en:{h:'Meaning',back:'Back',about:'What this chapter is about',tap:'Tap any verse to see what it means and which verses connect to it.',means:'What it means',cx:'Connected verses',none:'There is no note for this verse. The verses around it will help.',next:'Next: ',day:'Today’s reading',load:'Loading…',open:'Open this passage'},
+  ta:{h:'பொருள்',back:'பின்',about:'இந்த அதிகாரம் சொல்வது',tap:'ஒரு வசனத்தைத் தொட்டால் அதன் பொருளும் இணைந்த வசனங்களும் தெரியும்.',means:'இதன் பொருள்',cx:'இணைந்த வசனங்கள்',none:'இந்த வசனத்துக்குக் குறிப்பு இல்லை. சுற்றியுள்ள வசனங்கள் உதவும்.',next:'அடுத்தது: ',day:'இன்றைய வாசிப்பு',load:'ஏற்றுகிறது…',open:'இந்தப் பகுதியைத் திற'}},mt=k=>MT[mn.ta?'ta':'en'][k],ml=e=>{e.lang=mn.ta?'ta':'en';return e};
 $('m-b').innerHTML=names.map((_,i)=>`<option value="${i}"></option>`).join('');
 function meanDay(){                              // shortcuts to the chapters of the chosen day
-  $('m-day').innerHTML='<span>Today’s reading</span>'.replace('Today’s',sel===todayIx()?'Today’s':sd(sel))+P.days[sel][0].flatMap(([b,x,y])=>Array.from({length:y-x+1},(_,k)=>[names.indexOf(b),x+k])).map(([b,c])=>`<button data-b="${b}" data-c="${c}" aria-pressed="${b===mn.b&&c===mn.c}">${cname(b,c)}</button>`).join('');
+  $('m-day').innerHTML=`<span>${sel===todayIx()?mt('day'):mn.ta?sd(sel):sd(sel)+' reading'}</span>`+P.days[sel][0].flatMap(([b,x,y])=>Array.from({length:y-x+1},(_,k)=>[names.indexOf(b),x+k])).map(([b,c])=>`<button data-b="${b}" data-c="${c}" aria-pressed="${b===mn.b&&c===mn.c}">${cname(b,c)}</button>`).join('');
 }
 function meanGo(b,c,v=0,keep){if(keep)mn.back.push([mn.b,mn.c,mn.v]);else if(keep!==null)mn.back=[];Object.assign(mn,{b,c,v});meanShow(true)}
 async function meanShow(jump){
   if(!$('meanv').classList.contains('on'))return;const me=++mn.seq,box=$('m-text');
   $('m-b').querySelectorAll('option').forEach((o,i)=>o.textContent=bname(i));$('m-b').value=mn.b;$('m-b').lang=mn.ta?'ta':'en';
   $('m-c').innerHTML=Array.from({length:P.books[names[mn.b]]},(_,i)=>`<option>${i+1}</option>`).join('');$('m-c').value=mn.c;
-  $('m-back').hidden=!mn.back.length;$('m-en').setAttribute('aria-pressed',!mn.ta);$('m-ta').setAttribute('aria-pressed',mn.ta);meanDay();
+  $('m-back').hidden=!mn.back.length;$('m-back').textContent=mt('back');$('m-h').textContent=mt('h');ml($('m-h'));$('m-en').setAttribute('aria-pressed',!mn.ta);$('m-ta').setAttribute('aria-pressed',mn.ta);meanDay();
   const key=[mn.b,mn.c,mn.ta]+'';
   if(mn.at!==key){
-    if(!box.children.length)box.textContent='Loading…';let T,N;
-    try{[T,N]=await Promise.all([words(mn.b),getJson(`mean/${mn.b}.json`)])}catch(e){if(me!==mn.seq)return;mn.at='';box.textContent=__bible.pc?'The text could not be loaded. Close the small window called Bible 2027, then double-click start.bat again.':'This book is not on your phone yet. Connect to the internet and try again.';return}
+    if(!box.children.length)box.textContent=mt('load');let T,N,A;
+    try{[T,N]=await Promise.all([words(mn.b),getJson(`mean/${mn.b}.json`)]);if(mn.ta)A=await getJson(`mean-ta/${mn.b}.json`).catch(()=>null)}catch(e){if(me!==mn.seq)return;mn.at='';box.textContent=__bible.pc?'The text could not be loaded. Close the small window called Bible 2027, then double-click start.bat again.':'This book is not on your phone yet. Connect to the internet and try again.';return}
     if(me!==mn.seq)return;mn.at=key;box.replaceChildren();
-    const V=T[mn.c-1],notes=N.n[mn.c]||[],wide=notes.filter(n=>n[1]-n[0]>4).sort((a,b)=>b[1]-b[0]-(a[1]-a[0])).slice(0,2);mn.notes=notes.filter(n=>!wide.includes(n));mn.x=N.x[mn.c]||{};
+    const V=T[mn.c-1],notes=(A||N.n)[mn.c]||[],wide=A?notes:notes.filter(n=>n[1]-n[0]+1>=V.length*.4).slice(0,2);mn.notes=A?notes:notes.filter(n=>!wide.includes(n));mn.x=N.x[mn.c]||{};
     const h=el('h3','',cname(mn.b,mn.c));h.lang=mn.ta?'ta':'en';box.append(h);
-    if(wide.length){const d=el('div','about');d.append(el('h4','','What this chapter is about'));wide.forEach(n=>d.append(note(n)));box.append(d)}
-    box.append(el('p','note','Tap any verse to see what it means and which verses connect to it.'));
+    if(wide.length){const d=el('div','about');d.append(ml(el('h4','',mt('about'))));wide.forEach(n=>d.append(ml(note(n))));box.append(d)}
+    box.append(ml(el('p','note',mt('tap'))));
     const own=new Set(mn.notes.map(n=>n[0]));
     for(const[v,t]of V){if(!parseInt(v)){const p=el('p','ttl',t);p.lang=mn.ta?'ta':'en';box.append(p);continue}
       const b=el('button','vs'+(own.has(parseInt(v))?' has':''));b.dataset.v=parseInt(v);b.lang=mn.ta?'ta':'en';b.setAttribute('aria-expanded',false);b.append(el('sup','',v),t);box.append(b)}
-    const nx=mn.c<P.books[names[mn.b]]?[mn.b,mn.c+1]:mn.b<65?[mn.b+1,1]:null;if(nx){const b=el('button','fin',`Next: ${cname(...nx)}`);b.onclick=()=>meanGo(...nx);box.append(b)}
+    const nx=mn.c<P.books[names[mn.b]]?[mn.b,mn.c+1]:mn.b<65?[mn.b+1,1]:null;if(nx){const b=ml(el('button','fin',mt('next')+cname(...nx)));b.onclick=()=>meanGo(...nx);box.append(b)}
     if(jump){box.scrollTop=0;if(small())scrollTo(0,0)}
   }else if(jump&&!mn.v){box.scrollTop=0;if(small())scrollTo(0,0)}
   if(mn.v)openVerse(mn.v,jump);else shut();
@@ -499,11 +501,11 @@ async function openVerse(v,jump){
   const box=$('m-text'),b=[...box.querySelectorAll('.vs')].filter(x=>+x.dataset.v<=v).pop();shut();if(!b)return;
   mn.v=v=+b.dataset.v;b.setAttribute('aria-expanded',true);
   const w=el('div','why'),N=mn.notes.filter(n=>n[0]<=v&&n[1]>=v).sort((a,b)=>a[1]-a[0]-(b[1]-b[0])),X=mn.x[v]||[],me=mn.seq;
-  if(N.length){w.append(el('h4','','What it means'));N.forEach(n=>w.append(note(n)))}
-  if(X.length){w.append(el('h4','','Connected verses'));
+  if(N.length){w.append(ml(el('h4','',mt('means'))));N.forEach(n=>w.append(ml(note(n))))}
+  if(X.length){w.append(ml(el('h4','',mt('cx'))));
     X.forEach(([bb,c,a,z])=>{const q=el('button','cx');q.append(el('b','',`${cname(bb,c)}${P.books[names[bb]]===1?' ':':'}${a}${z&&z!==a?'–'+z:''}`),el('span','','…'));q.lastChild.lang=q.firstChild.lang=mn.ta?'ta':'en';q.onclick=()=>meanGo(bb,c,a,true);w.append(q);
-      words(bb).then(T=>{const t=T[c-1].filter(([n])=>{n=parseInt(n);return n>=a&&n<=(z||a)}).map(x=>x[1]).join(' ');q.lastChild.textContent=t||'Open this passage'},()=>q.lastChild.textContent='Open this passage')})}
-  if(!N.length&&!X.length)w.append(el('p','','There is no note for this verse. The verses around it will help.'));
+      words(bb).then(T=>{const t=T[c-1].filter(([n])=>{n=parseInt(n);return n>=a&&n<=(z||a)}).map(x=>x[1]).join(' ');q.lastChild.textContent=t||mt('open')},()=>q.lastChild.textContent=mt('open'))})}
+  if(!N.length&&!X.length)w.append(ml(el('p','',mt('none'))));
   b.after(w);
   if(jump){if(small())b.scrollIntoView({block:'start'});else box.scrollTop=b.offsetTop-box.offsetTop-8}
 }
@@ -691,7 +693,7 @@ if(!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone&&smal
   $('rd-home').hidden=false;$('rd-homet').textContent=/iPhone|iPad/.test(navigator.userAgent)?'Tap Share, then Add to Home Screen. Open the app from its icon and do the next steps there.':'In Chrome, tap the three dots at the top right, then Install app or Add to Home screen. Then open the app from its icon.';
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('rd-homet').textContent='Opens like any other app, even offline.';$('rd-homeb').hidden=false;$('rd-homeb').onclick=async()=>{e.prompt();if((await e.userChoice).outcome==='accepted')$('rd-home').hidden=true}});
 }
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(const d of['tamil','en','mean'])for(let i=0;i<66;i++)await fetch(`${d}/${i}.json`)}).catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{for(const d of['tamil','en','mean-ta','mean'])for(let i=0;i<66;i++)await fetch(`${d}/${i}.json`)}).catch(()=>{});
 window.__bible={pc:false,get wait(){return wait},loaded,trial:setTrial,plan:setPlan,ticks:()=>JSON.parse(JSON.stringify(real||bag)),count:()=>Object.keys(ticks).length,label:i=>P.days[i][0].map(ref).join(', '),say,replace(t){real?real=bagOf(t):setBag(bagOf(t));paint();save()},frame,build,stop(){playing=false;cancelAnimationFrame(raf)}};
 (document.fonts?.load?Promise.race([Promise.all([document.fonts.load('700 20px Alegreya'),document.fonts.load('700 20px Alegreya','א')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>{textures();size();matchMedia('(prefers-reduced-motion:reduce)').matches?(home(),end()):play()});
 
