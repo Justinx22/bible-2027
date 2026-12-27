@@ -57,15 +57,18 @@
   /* ----- ticks: saved here first, then online ----- */
   const ops = () => get('bible2027-ops') || {};
   let flushing = null;
-  B.onTick = (day, at) => { if (!get('bible2027-owner')) return; put('bible2027-ops', { ...ops(), [day]: at || 0 }); flush(); };
+  // a key is the day, with "order:" in front for the Genesis to Revelation plan
+  const key2 = (plan, day) => plan === 'order' ? 'order:' + day : day, flat = b => Object.fromEntries(['mixed', 'order'].flatMap(p => Object.entries(b[p]).map(([d, at]) => [key2(p, d), at])));
+  const row = k => k.startsWith('order:') ? { plan: 'order', day: k.slice(6) } : { plan: 'mixed', day: k };
+  B.onTick = (day, at, plan) => { if (!get('bible2027-owner')) return; put('bible2027-ops', { ...ops(), [key2(plan, day)]: at || 0 }); flush(); };
   const flush = () => flushing ||= (async () => {
     await null;                                                           // so `flushing` is set before it can be cleared
     try {
       const uid = get('bible2027-owner');
       for (let o = ops(); Object.keys(o).length; o = ops()) {
-        const add = Object.entries(o).filter(x => x[1]).map(([day, read_at]) => ({ user_id: uid, day, read_at })), del = Object.keys(o).filter(k => !o[k]);
+        const add = Object.entries(o).filter(x => x[1]).map(([k, read_at]) => ({ user_id: uid, ...row(k), read_at })), del = Object.keys(o).filter(k => !o[k]);
         if (add.length) { const { error } = await sb.from('ticks').upsert(add); if (error) throw error; }
-        if (del.length) { const { error } = await sb.from('ticks').delete().eq('user_id', uid).in('day', del); if (error) throw error; }
+        for (const p of ['mixed', 'order']) { const days = del.map(row).filter(x => x.plan === p).map(x => x.day); if (days.length) { const { error } = await sb.from('ticks').delete().eq('user_id', uid).eq('plan', p).in('day', days); if (error) throw error; } }
         const now = ops(); for (const k in o) if (now[k] === o[k]) delete now[k]; put('bible2027-ops', now);
       }
       B.say('Saved to your account'); return true;
@@ -74,13 +77,21 @@
   })();
   async function pull(uid) {
     const owner = get('bible2027-owner');
-    if (!owner) put('bible2027-ops', { ...B.ticks(), ...ops() });        // first sign-in here: keep what this phone had
+    if (!owner) put('bible2027-ops', { ...flat(B.ticks()), ...ops() });        // first sign-in here: keep what this phone had
     else if (owner !== uid) { put('bible2027-ops', null); B.replace({}); }
     put('bible2027-owner', uid);
     if (!await flush()) return;
-    const { data, error } = await sb.from('ticks').select('day,read_at');
-    if (!error && !Object.keys(ops()).length) B.replace(Object.fromEntries(data.map(r => [r.day, r.read_at])));
+    const { data, error } = await sb.from('ticks').select('day,read_at,plan').limit(1000);
+    if (!error && !Object.keys(ops()).length) { const b = { mixed: {}, order: {} }; for (const r of data) b[r.plan][r.day] = r.read_at; B.replace(b); }
   }
+
+  /* ----- reading order: the last choice on any device wins ----- */
+  const sendPlan = async () => {
+    const p = get('bible2027-plan'); if (!p || !me?.id) return !!p;
+    const { error } = await sb.from('profiles').update({ plan: p }).eq('id', me.id); if (!error && get('bible2027-plan') === p) put('bible2027-plan', null);
+    return true;
+  };
+  B.onPlan = p => { put('bible2027-plan', p); sendPlan().catch(() => {}); };
 
   /* ----- notifications ----- */
   const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -123,13 +134,13 @@
     const { data: ok, error } = await sb.rpc('touch', { p_tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata' });
     if (error) return view();                                             // offline: carry on with what is on the phone
     if (ok === false) return leave('You were signed out because the app was not opened for 30 days. Your ticks are safe in your account.');
-    const { data: p } = await sb.from('profiles').select('id,name,remind,email,code,trial').single(); if (p) { me = p; put('bible2027-me', p); }
+    const { data: p } = await sb.from('profiles').select('id,name,remind,email,code,trial,plan').single(); if (p) { me = p; put('bible2027-me', p); if (!await sendPlan()) B.plan(p.plan); }
     view(); await pull(session.user.id);
     if (!B.pc && can && Notification.permission === 'granted') subscribe().then(bell).catch(() => {});
   }
   let last = Date.now();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 3e4) { last = Date.now(); start().catch(() => {}); } });
-  addEventListener('online', () => me && flush());
+  addEventListener('online', () => { if (me) { flush(); sendPlan().catch(() => {}); } });
   const used = get('bible2027-used'); mode(!used); view();                // someone new most likely needs an account
   start().catch(() => view()).then(async () => {
     while (document.body.classList.contains('intro')) await new Promise(r => setTimeout(r, 300));

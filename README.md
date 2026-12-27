@@ -1,6 +1,6 @@
 # Bible in 2027
 
-Read the whole Bible in 2027 in mixed order: 1,189 chapters over 365 days, with links to the NIV and the full Tamil text built in. It installs on a phone and works offline (the NIV links need internet).
+Read the whole Bible in 2027, in mixed order or from Genesis to Revelation: 1,189 chapters over 365 days, with links to the NIV and the full Tamil text built in. **Story** tells the whole Bible in 41 picture stories, and **Meaning** explains each chapter and shows which verses connect. It installs on a phone and works offline (the NIV links need internet).
 
 **On a phone:** open the site, then use *Add to Home Screen* (Safari: Share button; Chrome: menu).
 
@@ -11,5 +11,8 @@ Without signing in, progress stays only in your browser. Family members can sign
 ## Credits
 
 - Tamil text (`tamil/`): Tamil Indian Revised Version, © 2017, 2019 Bridge Connectivity Solutions, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), from [eBible.org](https://ebible.org/details.php?id=tam2017). Converted to JSON; footnotes, introductions and section headings left out. The converted text is under the same licence.
+- Explanations (`mean/`, field `n`): adapted from the [Tyndale Open Study Notes](https://tyndaleopenresources.com/), © Tyndale House Publishers, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Shortened and converted to JSON; the notes on Jude were written for this app. The adapted notes are under the same licence.
+- Verse connections (`mean/`, field `x`): Treasury of Scripture Knowledge, public domain.
+- English text (`en/`): [Berean Standard Bible](https://berean.bible/), public domain.
 - Fonts: Alegreya, Alegreya Sans and Noto Serif Tamil, SIL Open Font License.
 - NIV text is not included; links open Bible Gateway.
