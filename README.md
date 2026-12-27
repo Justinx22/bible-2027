@@ -6,7 +6,7 @@ Read the whole Bible in 2027, in mixed order, from Genesis to Revelation, or in 
 
 Without signing in, progress stays only in your browser. Family members can sign in (**Sign in** at the top) with their email and their own 4-digit code to save their ticks online and get reminders at 7 AM and 8 PM; that stores their name, email, code, ticks and notification address in the family's Supabase project.
 
-**Family dashboard:** `dashboard.html` shows how far everyone has read. It needs the organiser's dashboard code.
+**Family dashboard:** `dashboard.html` shows how far everyone has read and the badges they have earned. It needs the organiser's dashboard code.
 
 ## Credits
 
