@@ -1,6 +1,6 @@
 # Bible in 2027
 
-Read the whole Bible in 2027, in mixed order, from Genesis to Revelation, or in the order things happened: 1,189 chapters over 365 days, with links to the NIV and the full Tamil text built in. **Story** tells the whole Bible in 41 picture stories, and **Meaning** explains each chapter and shows which verses connect. It installs on a phone and works offline (the NIV links need internet).
+Read the whole Bible in 2027, in mixed order, from Genesis to Revelation, or in the order things happened: 1,189 chapters over 365 days, with links to the NIV and the full Tamil text built in. **Story** tells the whole Bible in 41 picture stories, and **Meaning** explains each chapter and shows which verses connect. **Crazy Bible fact** shuffles through hundreds of short facts in English and Tamil. It installs on a phone and works offline (the NIV links need internet).
 
 **On a phone:** open the site, then use *Add to Home Screen* (Safari: Share button; Chrome: menu).
 
