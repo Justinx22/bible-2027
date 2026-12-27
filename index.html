@@ -129,10 +129,10 @@ h2{font-size:28px}
 /* crazy facts */
 #extras{flex:none}@media(min-width:861px){#extras{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px}#extras>button{margin:0!important;border-top:0!important;min-width:0}}
 .factb{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:10px 14px;border:0;border-radius:10px;background:var(--gold);color:#2b1d00;text-align:left;min-height:60px;line-height:1.3;cursor:pointer}.factb b{display:block;font-size:19px}.factb span span{font-size:16px}.factb svg{width:34px;height:34px;flex:none}.factb:hover svg{transform:rotate(18deg)}.factb svg{transition:transform .2s}
-#fact{border:0;border-radius:14px;margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden auto;padding:18px 24px 24px;background:var(--blue);color:#fff;box-shadow:0 24px 70px #000a}#fact::backdrop{background:#070b20d9}#fact button{cursor:pointer}
-#f-top{display:flex;align-items:center;gap:8px;margin-right:-10px}#f-top h2{margin:0 auto 0 0;font-size:22px;color:var(--gold)}#f-top button{min-width:44px;min-height:44px;border:0;background:none;color:#fff;padding:4px 10px;border-radius:6px}#f-top [aria-pressed=true]{background:#ffffff26;font-weight:700}
-#f-card{min-height:236px;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:14px 0}#f-say{margin:0;font:700 clamp(25px,3.4vw,32px)/1.32 Alegreya,Georgia,serif;overflow-wrap:break-word}#f-say:lang(ta){font:700 clamp(19px,2.4vw,23px)/1.7 "Noto Serif Tamil","Nirmala UI",serif}#f-ref{align-self:flex-start;border:0;background:none;color:#f6cd5b;font-weight:700;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}#f-ref:disabled{text-decoration:none;cursor:default;opacity:1}
-#f-next{width:100%;min-height:56px;border:0;border-radius:8px;background:var(--gold);color:#2b1d00;font-weight:700;font-size:20px}#f-n{margin:12px 0 0;text-align:center;color:#cfd7f7;font-size:16px}#f-card.deal{animation:deal .38s cubic-bezier(.2,.9,.3,1)}@keyframes deal{from{transform:translateX(46px) rotate(3deg);opacity:0}}@media(prefers-reduced-motion:reduce){#f-card.deal{animation:none}.factb svg{transition:none}}
+#fact{border:0;border-radius:14px;margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden auto;padding:18px 24px 24px;background:var(--fc,#1c318c);color:#fff;box-shadow:0 24px 70px #000a;transition:background .3s}#fact::backdrop{background:#070b20d9}#fact button{cursor:pointer}
+#f-top{display:flex;align-items:center;gap:8px;margin-right:-10px}#f-top h2{margin:0 auto 0 0;font-size:17px;font-weight:700;color:#fff;font-family:inherit}#f-top h2:lang(ta){font-size:15px}#f-know{margin:0;font:700 clamp(34px,5vw,44px)/1.05 Alegreya,Georgia,serif;color:#ffd45e}#f-know:lang(ta){font:700 clamp(22px,3vw,27px)/1.5 "Noto Serif Tamil","Nirmala UI",serif}#f-top button{min-width:44px;min-height:44px;border:0;background:none;color:#fff;padding:4px 10px;border-radius:6px}#f-top [aria-pressed=true]{background:#ffffff26;font-weight:700}
+#f-card{min-height:290px;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:14px 0}#f-say{margin:0;font:700 clamp(23px,3vw,28px)/1.34 Alegreya,Georgia,serif;overflow-wrap:break-word}#f-say:lang(ta){font:700 clamp(19px,2.4vw,23px)/1.7 "Noto Serif Tamil","Nirmala UI",serif}#f-ref{align-self:flex-start;border:0;background:none;color:#ffd45e;font-weight:700;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px}#f-ref:disabled{text-decoration:none;cursor:default;opacity:1}
+#f-next{width:100%;min-height:56px;border:0;border-radius:8px;background:var(--gold);color:#2b1d00;font-weight:700;font-size:20px}#f-n{margin:12px 0 0;text-align:center;color:#ffffffd9;font-size:16px}#f-card.deal{animation:deal .38s cubic-bezier(.2,.9,.3,1)}@keyframes deal{from{transform:translateX(46px) rotate(3deg);opacity:0}}@media(prefers-reduced-motion:reduce){#f-card.deal{animation:none}.factb svg{transition:none}}
 /* badges */
 #nextb{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 0;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;min-height:60px;line-height:1.3}#nextb .bdg{width:48px;height:48px;flex:none}#nextb b{display:block}#nextb span span{color:var(--dim);font-size:16px}#nextb:hover b{color:var(--red)}
 #badges{list-style:none;margin:6px 0 0;padding:0 10px 10px 0;flex:1;overflow-y:auto;scrollbar-width:thin;display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:22px 12px;align-content:start}#badges li{text-align:center;line-height:1.3}#badges .bdg{width:min(116px,80%);height:auto;display:block;margin:0 auto 6px}#badges b{display:block;font:700 21px/1.2 Alegreya,Georgia,serif}#badges small{display:block;color:var(--dim);font-size:15px}#badges .on small{color:var(--ink)}
@@ -210,10 +210,10 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
   <div id="live"><div class="seg pl" role="group" aria-label="Reading order"><button data-p="mixed">Mixed</button><button data-p="order">Bible order</button><button data-p="chrono">Chronological</button></div><p id="when" aria-live="polite"></p><div id="read"></div>
    <div id="mid"><button id="tick" aria-pressed="false" disabled>Mark as read</button><p id="msg"></p></div>
    <div class="nav"><button id="now" hidden>Back to today</button><button id="todo" hidden></button></div>
-   <div class="bar"><i id="fill"></i></div><p id="stat"></p><div id="extras"><button class="factb"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="22" height="26" rx="4" fill="#7a2f3b" transform="rotate(-10 16 22)"/><rect x="13" y="6" width="22" height="26" rx="4" fill="#1c318c" transform="rotate(8 24 19)"/><path d="M24 10l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#fff6de"/></svg><span><b>Crazy Bible fact</b><span>Tap to shuffle one of 886</span></span></button><button id="nextb" hidden></button></div><p id="save" role="status">Loading your progress…</p></div>
+   <div class="bar"><i id="fill"></i></div><p id="stat"></p><div id="extras"><button class="factb"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="22" height="26" rx="4" fill="#7a2f3b" transform="rotate(-10 16 22)"/><rect x="13" y="6" width="22" height="26" rx="4" fill="#1c318c" transform="rotate(8 24 19)"/><path d="M24 10l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#fff6de"/></svg><span><b>Did you know?</b><span>Tap for a crazy Bible fact</span></span></button><button id="nextb" hidden></button></div><p id="save" role="status">Loading your progress…</p></div>
   <div id="soon"><p id="cd-l">Your Bible opens in</p><div id="cd" role="timer" aria-label="Countdown to 1 January 2027"><span><b id="cd-d">0</b><i>days</i></span><span><b id="cd-h">0</b><i>hours</i></span><span><b id="cd-m">0</b><i>minutes</i></span><span><b id="cd-s">0</b><i>seconds</i></span></div>
    <p id="cd-at">It opens by itself on Friday 1 January at 12:00 AM. Want to try it now? Create your account and everything opens.</p>
-   <button class="factb"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="22" height="26" rx="4" fill="#7a2f3b" transform="rotate(-10 16 22)"/><rect x="13" y="6" width="22" height="26" rx="4" fill="#1c318c" transform="rotate(8 24 19)"/><path d="M24 10l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#fff6de"/></svg><span><b>Crazy Bible fact</b><span>Tap to shuffle one of 886</span></span></button><h2>Get ready</h2><ul id="ready">
+   <button class="factb"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="9" width="22" height="26" rx="4" fill="#7a2f3b" transform="rotate(-10 16 22)"/><rect x="13" y="6" width="22" height="26" rx="4" fill="#1c318c" transform="rotate(8 24 19)"/><path d="M24 10l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#fff6de"/></svg><span><b>Did you know?</b><span>Tap for a crazy Bible fact</span></span></button><h2>Get ready</h2><ul id="ready">
     <li id="rd-home" hidden><div><strong>Add this app to your home screen</strong><span id="rd-homet"></span></div><button id="rd-homeb" hidden>Add</button></li>
     <li id="rd-ph" hidden><div><strong>Open it on your phone too</strong><span>Go to justinx22.github.io/bible-2027 on your phone.</span></div></li>
     <li id="rd-me" hidden><div><strong id="rd-met">Create your account</strong><span id="rd-mes">Opens the app for you now, and keeps your progress the same on phone and PC.</span></div><button id="rd-meb">Start</button></li>
@@ -266,8 +266,8 @@ html,body{height:auto;overflow:visible;background:#fff}body>*{display:none!impor
 <dialog id="story" aria-label="Story mode"><div id="s-pic"></div><div id="s-shade"></div>
  <div id="s-top"><div id="s-bars" aria-hidden="true"></div><div id="s-acts"><p id="s-day"></p><button id="s-voice" hidden>Listen</button><button id="s-en">EN</button><button id="s-ta" lang="ta">தமிழ்</button><button id="s-x" aria-label="Close the story">✕</button></div></div>
  <div id="s-text" aria-live="polite"></div><div id="s-nav"><button id="s-back">Back</button><button id="s-next">Next</button></div></dialog>
-<dialog id="fact" aria-labelledby="f-h"><div id="f-top"><h2 id="f-h">Crazy fact</h2><button id="f-en">EN</button><button id="f-ta" lang="ta">தமிழ்</button><button id="f-x" aria-label="Close">✕</button></div>
- <div id="f-card" aria-live="polite"><p id="f-say"></p><button id="f-ref"></button></div><button id="f-next">Shuffle another</button><p id="f-n"></p></dialog>
+<dialog id="fact" aria-labelledby="f-know"><div id="f-top"><h2 id="f-h"></h2><button id="f-en">EN</button><button id="f-ta" lang="ta">தமிழ்</button><button id="f-x" aria-label="Close">✕</button></div>
+ <div id="f-card" aria-live="polite"><p id="f-know">Did you know?</p><p id="f-say"></p><button id="f-ref"></button></div><button id="f-next">Show me another</button><p id="f-n"></p></dialog>
 <dialog id="won" aria-labelledby="won-t"><div id="won-a"></div><h2 id="won-t"></h2><p id="won-s"></p><button id="won-x">Keep going</button></dialog>
 <div id="cheer" role="status"><strong id="cheer-t"></strong><span id="cheer-b"></span></div>
 <canvas id="fx"></canvas>
@@ -361,23 +361,27 @@ function rest(){
 }
 /* ---------- badges: days finished in the reading order that is furthest along ---------- */
 /* ---------- crazy facts: shuffled, no repeats until every one has been seen ---------- */
+const FKIND={W:['Mind-blowing','வியக்க வைக்கும் உண்மை','#4b2378'],L:['Hidden link','மறைந்திருக்கும் தொடர்பு','#7d2338'],D:['Dug up','தோண்டி எடுத்தது','#6a3a10'],I:['India connection','இந்தியத் தொடர்பு','#0f5a48'],B:['Story of the book','புத்தகத்தின் கதை','#123f6b'],S:['Secret in the text','எழுத்தில் ஒளிந்த ரகசியம்','#2f2a7a'],M:['Myth busted','தவறான நம்பிக்கை','#8a2a12'],P:['You are quoting the Bible','நாம் பேசும் வேத வார்த்தை','#1a5b6e'],O:['Strange but true','விசித்திரமான உண்மை','#1c318c']};
 const FACTS=null;
+const FTOP=146;
 let facts=null,fact={i:-1,ta:null,seen:new Set()};
-const factsLoad=async()=>{if(!facts){const r=await fetch('facts.json?v=74e54a23');if(!r.ok)throw 0;facts=await r.json()}return facts};
+const factsLoad=async()=>{if(!facts){const r=await fetch('facts.json?v=e80e99fd');if(!r.ok)throw 0;facts=(await r.json()).f}return facts};
 function factShow(deal){
   const f=facts[fact.i],ta=fact.ta,r=$('f-ref'),s=$('f-say');s.lang=ta?'ta':'en';s.textContent=f[ta?2:1];r.hidden=!f[0];
+  const k=FKIND[f[3]],h=$('f-h'),q=$('f-know');h.lang=q.lang=s.lang;h.textContent=k[ta?1:0];q.textContent=ta?'உங்களுக்குத் தெரியுமா?':'Did you know?';$('fact').style.setProperty('--fc',k[2]);
   if(f[0]){const p=/^(.+?) (\d.*)$/.exec(f[0]);r.textContent=(ta?TN[names.indexOf(p[1])]:p[1]==='Psalms'?'Psalm':p[1])+' '+p[2];r.lang=ta?'ta':'en';r.disabled=document.body.classList.contains('wait')}
   $('f-en').setAttribute('aria-pressed',!ta);$('f-ta').setAttribute('aria-pressed',ta);$('f-n').textContent=`${fact.seen.size} of ${facts.length} facts seen`;
   if(deal){const c=$('f-card');c.classList.remove('deal');void c.offsetWidth;c.classList.add('deal')}
 }
 function factNext(){
   let left=facts.map((_,i)=>i).filter(i=>!fact.seen.has(i));if(!left.length){fact.seen.clear();left=facts.map((_,i)=>i).filter(i=>i!==fact.i)}
+  const top=left.filter(i=>i<FTOP);if(top.length&&(fact.seen.size<3||Math.random()<.6))left=top; // the wildest ones come first
   fact.i=left[Math.floor(Math.random()*left.length)];fact.seen.add(fact.i);factKeep();factShow(true);
 }
-const factKeep=()=>{try{localStorage.setItem('bible2027-facts',JSON.stringify({seen:[...fact.seen],ta:fact.ta}))}catch(e){}};
+const factKeep=()=>{try{localStorage.setItem('bible2027-know',JSON.stringify({seen:[...fact.seen],ta:fact.ta}))}catch(e){}};
 async function factOpen(){
   try{await factsLoad()}catch(e){facts=null;return alertFact()}
-  if(fact.ta===null){let k=null;try{k=JSON.parse(localStorage.getItem('bible2027-facts'))}catch(e){}fact.seen=new Set((k?.seen||[]).filter(i=>i<facts.length));fact.ta=k?.ta??!!mn.ta}
+  if(fact.ta===null){let k=null;try{k=JSON.parse(localStorage.getItem('bible2027-know'))}catch(e){}fact.seen=new Set((k?.seen||[]).filter(i=>i<facts.length));fact.ta=k?.ta??!!mn.ta}
   $('f-next').hidden=false;if(!$('fact').open)$('fact').showModal();factNext();$('f-next').focus();
 }
 function alertFact(){$('f-say').lang='en';$('f-say').textContent='The facts are not on this device yet. Connect to the internet and try again.';$('f-ref').hidden=$('f-next').hidden=true;$('f-n').textContent='';if(!$('fact').open)$('fact').showModal()}
